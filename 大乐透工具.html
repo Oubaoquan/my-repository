@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>大乐透9码复式选号器</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f5f5; padding: 10px; font-size: 14px; }
+h1 { text-align: center; color: #e74c3c; font-size: 18px; margin-bottom: 5px; }
+h2 { font-size: 15px; color: #333; margin: 12px 0 6px; border-left: 4px solid #e74c3c; padding-left: 8px; }
+.info { background: #fff3cd; border: 1px solid #ffc107; border-radius: 6px; padding: 8px; margin-bottom: 10px; font-size: 12px; color: #856404; }
+.section { background: #fff; border-radius: 8px; padding: 10px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; align-items: center; }
+label { font-size: 13px; color: #555; }
+input[type="number"], select { width: 55px; padding: 4px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; text-align: center; }
+input[type="range"] { width: 100px; }
+.checkbox-group { display: flex; flex-wrap: wrap; gap: 5px; }
+.checkbox-group label { background: #f0f0f0; border-radius: 4px; padding: 3px 8px; font-size: 12px; cursor: pointer; border: 1px solid #ddd; }
+.checkbox-group input:checked + span { color: #e74c3c; font-weight: bold; }
+.checkbox-group label:has(input:checked) { background: #ffeaea; border-color: #e74c3c; }
+.num-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 5px; }
+.num-btn { width: 100%; aspect-ratio: 1; border: 1px solid #ddd; border-radius: 4px; background: #fff; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.num-btn.selected { background: #e74c3c; color: #fff; border-color: #e74c3c; }
+.num-btn.disabled { opacity: 0.3; pointer-events: none; }
+button.btn { background: #e74c3c; color: #fff; border: none; border-radius: 6px; padding: 10px 20px; font-size: 14px; cursor: pointer; width: 100%; margin: 5px 0; }
+button.btn:active { background: #c0392b; }
+button.btn-secondary { background: #3498db; }
+button.btn-secondary:active { background: #2980b9; }
+.result-box { background: #fff; border-radius: 8px; padding: 10px; margin-top: 10px; }
+.result-item { background: #f9f9f9; border-radius: 6px; padding: 8px; margin: 5px 0; font-size: 12px; }
+.result-nums { font-size: 16px; font-weight: bold; color: #e74c3c; letter-spacing: 2px; }
+.stats { font-size: 11px; color: #888; margin-top: 3px; }
+.export-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.export-btns button { flex: 1; min-width: 80px; padding: 8px; font-size: 12px; }
+#loading { display: none; text-align: center; padding: 20px; color: #666; }
+#toast { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); background: rgba(0,0,0,0.8); color: #fff; padding: 12px 24px; border-radius: 8px; font-size: 14px; z-index: 999; }
+@media (max-width: 360px) { .num-grid { grid-template-columns: repeat(5, 1fr); } }
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+<h1>🎯 大乐透9码复式选号器</h1>
+<div class="info" id="baseInfo">正在加载数据...</div>
+
+<div class="section">
+<h2>1. 数量规则</h2>
+<div class="row"><label>重号（与上一期重复）：</label><input type="number" id="chMin" value="0" min="0" max="5" style="width:45px"> ~ <input type="number" id="chMax" value="2" min="0" max="5" style="width:45px"> 个</div>
+<div class="row"><label>相邻号（±1）：</label><input type="number" id="adjMin" value="0" min="0" max="5" style="width:45px"> ~ <input type="number" id="adjMax" value="3" min="0" max="5" style="width:45px"> 个</div>
+<div class="row"><label>同尾组（尾数相同≥2个）：</label><input type="number" id="tailMin" value="0" min="0" max="3" style="width:45px"> ~ <input type="number" id="tailMax" value="2" min="0" max="3" style="width:45px"> 组</div>
+<div class="row"><label>连号组（连续≥2个）：</label><input type="number" id="seqMin" value="0" min="0" max="3" style="width:45px"> ~ <input type="number" id="seqMax" value="1" min="0" max="3" style="width:45px"> 组</div>
+</div>
+
+<div class="section">
+<h2>2. 龙头 / 凤尾</h2>
+<div class="row"><label>龙头范围：</label><input type="number" id="headMin" value="1" min="1" max="20" style="width:50px"> ~ <input type="number" id="headMax" value="20" min="1" max="20" style="width:50px"></div>
+<div class="row"><label>凤尾范围：</label><input type="number" id="tailNumMin" value="21" min="21" max="35" style="width:50px"> ~ <input type="number" id="tailNumMax" value="35" min="21" max="35" style="width:50px"></div>
+</div>
+
+<div class="section">
+<h2>3. 形态（可多选）</h2>
+<div class="checkbox-group">
+<label><input type="checkbox" id="shapeLeft" value="left"> <span>左超</span></label>
+<label><input type="checkbox" id="shapeRight" value="right"> <span>右超</span></label>
+<label><input type="checkbox" id="shapeInner" value="inner"> <span>内包</span></label>
+<label><input type="checkbox" id="shapeOuter" value="outer"> <span>外包</span></label>
+</div>
+</div>
+
+<div class="section">
+<h2>4. 分区（至少选1个）</h2>
+<div class="checkbox-group">
+<label><input type="checkbox" class="zone-cb" value="1" checked> <span>1-7</span></label>
+<label><input type="checkbox" class="zone-cb" value="2" checked> <span>8-14</span></label>
+<label><input type="checkbox" class="zone-cb" value="3" checked> <span>15-21</span></label>
+<label><input type="checkbox" class="zone-cb" value="4" checked> <span>22-28</span></label>
+<label><input type="checkbox" class="zone-cb" value="5" checked> <span>29-35</span></label>
+</div>
+</div>
+
+<div class="section">
+<h2>5. 定号选择</h2>
+<div><label>重号定号：</label><div class="num-grid" id="fixCh"></div></div>
+<div><label>相邻号定号：</label><div class="num-grid" id="fixAdj"></div></div>
+<div><label>同尾定号：</label><div class="num-grid" id="fixTail"></div></div>
+<div><label>连号定号：</label><div class="num-grid" id="fixSeq"></div></div>
+<div><label>龙头定号：</label><div class="num-grid" id="fixHead"></div></div>
+<div><label>凤尾定号：</label><div class="num-grid" id="fixTailNum"></div></div>
+</div>
+
+<div class="section">
+<button class="btn" onclick="generate()">🎲 生成 9 码复式组合</button>
+<button class="btn btn-secondary" onclick="updateData()">🔄 联网更新开奖数据</button>
+<div id="loading">正在生成中...</div>
+</div>
+
+<div class="result-box" id="results"></div>
+
+<div class="section" id="exportSection" style="display:none">
+<h2>导出</h2>
+<div class="export-btns">
+<button class="btn" onclick="copyResult()">📋 复制9码</button>
+<button class="btn btn-secondary" onclick="exportTicket()">🎫 投注票文本</button>
+<button class="btn btn-secondary" onclick="exportCSV()">📊 导出CSV</button>
+<button class="btn btn-secondary" onclick="exportJSON()">📄 导出JSON</button>
+</div>
+</div>
+
+<script>
+// ===== 内置最近50期数据（26074-26123）=====
+var HISTORY_DATA = [
+{issue:"26123",front:[13,18,19,20,28],back:[9,11]},
+{issue:"26122",front:[5,9,26,31,33],back:[3,10]},
+{issue:"26121",front:[2,11,16,23,28],back:[5,10]},
+{issue:"26120",front:[7,9,16,20,24],back:[3,7]},
+{issue:"26119",front:[2,15,22,29,30],back:[2,9]},
+{issue:"26118",front:[1,5,7,12,21],back:[8,9]},
+{issue:"26117",front:[2,10,22,26,28],back:[2,4]},
+{issue:"26116",front:[1,3,6,16,25],back:[1,11]},
+{issue:"26115",front:[3,4,12,18,34],back:[5,8]},
+{issue:"26114",front:[7,9,14,29,33],back:[1,7]},
+{issue:"26113",front:[16,18,25,26,33],back:[4,10]},
+{issue:"26112",front:[5,15,24,31,34],back:[3,10]},
+{issue:"26111",front:[3,9,11,15,19],back:[2,6]},
+{issue:"26110",front:[7,8,9,20,21],back:[3,7]},
+{issue:"26109",front:[12,23,26,27,28],back:[3,11]},
+{issue:"26108",front:[3,4,24,26,35],back:[7,8]},
+{issue:"26107",front:[1,2,9,19,30],back:[1,2]},
+{issue:"26106",front:[5,11,19,22,29],back:[2,12]},
+{issue:"26105",front:[14,20,21,28,32],back:[9,11]},
+{issue:"26104",front:[2,3,6,7,33],back:[8,9]},
+{issue:"26103",front:[4,6,7,33,34],back:[10,11]},
+{issue:"26102",front:[5,6,23,25,28],back:[4,8]},
+{issue:"26101",front:[16,19,22,27,35],back:[6,10]},
+{issue:"26100",front:[2,5,16,18,22],back:[7,9]},
+{issue:"26099",front:[4,10,13,32,34],back:[1,2]},
+{issue:"26098",front:[3,4,21,22,27],back:[5,11]},
+{issue:"26097",front:[7,11,12,14,19],back:[2,8]},
+{issue:"26096",front:[2,3,23,27,31],back:[1,10]},
+{issue:"26095",front:[2,10,11,21,27],back:[9,11]},
+{issue:"26094",front:[10,12,26,28,31],back:[3,5]},
+{issue:"26093",front:[5,6,14,17,36],back:[9,11]},
+{issue:"26092",front:[2,4,7,10,29],back:[4,7]},
+{issue:"26091",front:[1,12,13,15,30],back:[3,7]},
+{issue:"26090",front:[2,8,11,16,23],back:[2,7]},
+{issue:"26089",front:[5,6,8,15,20],back:[2,11]},
+{issue:"26088",front:[1,2,23,28,32],back:[3,5]},
+{issue:"26087",front:[9,10,12,15,23],back:[3,9]},
+{issue:"26086",front:[11,12,14,22,28],back:[7,11]},
+{issue:"26085",front:[2,9,16,29,35],back:[1,6]},
+{issue:"26084",front:[3,8,17,20,24],back:[7,11]},
+{issue:"26083",front:[6,11,13,28,30],back:[1,8]},
+{issue:"26082",front:[8,12,13,19,23],back:[4,5]},
+{issue:"26081",front:[14,15,25,27,34],back:[1,10]},
+{issue:"26080",front:[3,5,24,27,28],back:[9,11]},
+{issue:"26079",front:[3,8,17,20,24],back:[7,11]},
+{issue:"26078",front:[2,6,7,8,15],back:[6,10]},
+{issue:"26077",front:[1,6,9,22,24],back:[1,3]},
+{issue:"26076",front:[3,11,19,22,24],back:[1,11]},
+{issue:"26075",front:[5,7,15,18,20],back:[3,4]},
+{issue:"26074",front:[2,8,10,15,17],back:[2,8]}
+];
+
+var currentIssue = HISTORY_DATA[0];
+var lastFront = currentIssue.front;
+var results = [];
+
+// 初始化
+function init() {
+  showBaseInfo();
+  buildNumGrids();
+  showToast("数据已加载，依据第 " + currentIssue.issue + " 期");
+}
+
+function showBaseInfo() {
+  document.getElementById("baseInfo").innerHTML =
+    "📅 依据：第 <b>" + currentIssue.issue + "</b> 期（" +
+    (currentIssue.front.sort(function(a,b){return a-b;}).join(" ") + " + " + currentIssue.back.join(" ")) +
+    "）<br>💰 9码复式 = 126注 × 2元 = <b>252元</b>，追加 = <b>378元</b>";
+}
+
+function buildNumGrids() {
+  var zones = [
+    {id:"fixCh", nums: lastFront},
+    {id:"fixAdj", nums: getAdjacentNums(lastFront)},
+    {id:"fixTail", nums: getTailNums(lastFront)},
+    {id:"fixSeq", nums: getSeqNums(lastFront)},
+    {id:"fixHead", nums: [1,2,3,4,5,6,7,8,9,10,11,12]},
+    {id:"fixTailNum", nums: [21,22,23,24,25,26,27,28,29,30,31,32,33,34,35]}
+  ];
+  zones.forEach(function(z) {
+    var el = document.getElementById(z.id);
+    el.innerHTML = "";
+    z.nums.forEach(function(n) {
+      var btn = document.createElement("button");
+      btn.className = "num-btn";
+      btn.textContent = n;
+      btn.onclick = function() { btn.classList.toggle("selected"); };
+      el.appendChild(btn);
+    });
+  });
+}
+
+function getAdjacentNums(arr) {
+  var s = new Set();
+  arr.forEach(function(v) {
+    if(v>1) s.add(v-1);
+    if(v<35) s.add(v+1);
+  });
+  return Array.from(s).sort(function(a,b){return a-b;});
+}
+
+function getTailNums(arr) {
+  var tails = {};
+  arr.forEach(function(v) { var t = v%10; tails[t] = tails[t]||[]; tails[t].push(v); });
+  var res = [];
+  for(var t in tails) if(tails[t].length>=2) res = res.concat(tails[t]);
+  return res.sort(function(a,b){return a-b;});
+}
+
+function getSeqNums(arr) {
+  var sorted = arr.slice().sort(function(a,b){return a-b;});
+  var res = [];
+  for(var i=0;i<sorted.length-1;i++) if(sorted[i+1]-sorted[i]===1) { res.push(sorted[i]); res.push(sorted[i+1]); }
+  return res.length>0 ? Array.from(new Set(res)).sort(function(a,b){return a-b;}) : arr.slice().sort(function(a,b){return a-b;});
+}
+
+function getSelectedNums(containerId) {
+  var btns = document.getElementById(containerId).querySelectorAll(".num-btn.selected");
+  return Array.from(btns).map(function(b){return parseInt(b.textContent);});
+}
+
+function countCommon(a,b) {
+  var s = new Set(b);
+  return a.filter(function(x){return s.has(x);}).length;
+}
+
+function countAdjacent(arr, last) {
+  var lastAdj = new Set();
+  last.forEach(function(v){ if(v>1) lastAdj.add(v-1); if(v<35) lastAdj.add(v+1); });
+  return arr.filter(function(x){return lastAdj.has(x);}).length;
+}
+
+function countTailGroups(arr) {
+  var tails = {};
+  arr.forEach(function(v){ var t=v%10; tails[t]=(tails[t]||0)+1; });
+  var groups=0;
+  for(var t in tails) if(tails[t]>=2) groups++;
+  return groups;
+}
+
+function countSeqGroups(arr) {
+  var sorted = arr.slice().sort(function(a,b){return a-b;});
+  var groups=0, inSeq=false;
+  for(var i=0;i<sorted.length-1;i++) {
+    if(sorted[i+1]-sorted[i]===1) { if(!inSeq) { groups++; inSeq=true; } } else inSeq=false;
+  }
+  return groups;
+}
+
+function getShape(arr, last) {
+  var head = Math.min.apply(null,arr), tail = Math.max.apply(null,arr);
+  var lastHead = Math.min.apply(null,last), lastTail = Math.max.apply(null,last);
+  var shapes = [];
+  if(head < lastHead && tail <= lastTail) shapes.push("left");
+  if(tail > lastTail && head >= lastHead) shapes.push("right");
+  if(head >= lastHead && tail <= lastTail) shapes.push("inner");
+  if(head < lastHead && tail > lastTail) shapes.push("outer");
+  return shapes;
+}
+
+function checkZones(arr, zones) {
+  var zoneMap = [[1,7],[8,14],[15,21],[22,28],[29,35]];
+  for(var i=0;i<zoneMap.length;i++) {
+    if(!zones.includes(String(i+1))) {
+      for(var j=0;j<arr.length;j++) {
+        if(arr[j]>=zoneMap[i][0] && arr[j]<=zoneMap[i][1]) return false;
+      }
+    }
+  }
+  return true;
+}
+
+function check5From9(combo9) {
+  var chMin=parseInt(document.getElementById("chMin").value);
+  var chMax=parseInt(document.getElementById("chMax").value);
+  var adjMin=parseInt(document.getElementById("adjMin").value);
+  var adjMax=parseInt(document.getElementById("adjMax").value);
+  var tailMin=parseInt(document.getElementById("tailMin").value);
+  var tailMax=parseInt(document.getElementById("tailMax").value);
+  var seqMin=parseInt(document.getElementById("seqMin").value);
+  var seqMax=parseInt(document.getElementById("seqMax").value);
+  var headMin=parseInt(document.getElementById("headMin").value);
+  var headMax=parseInt(document.getElementById("headMax").value);
+  var tailNumMin=parseInt(document.getElementById("tailNumMin").value);
+  var tailNumMax=parseInt(document.getElementById("tailNumMax").value);
+  var shapes = [];
+  if(document.getElementById("shapeLeft").checked) shapes.push("left");
+  if(document.getElementById("shapeRight").checked) shapes.push("right");
+  if(document.getElementById("shapeInner").checked) shapes.push("inner");
+  if(document.getElementById("shapeOuter").checked) shapes.push("outer");
+  var zones = [];
+  document.querySelectorAll(".zone-cb:checked").forEach(function(cb){zones.push(cb.value);});
+
+  // 生成9选5的所有组合
+  var indices = [];
+  for(var i=0;i<combo9.length;i++) indices.push(i);
+  var fiveCombos = getCombinations(indices, 5);
+  for(var c=0;c<fiveCombos.length;c++) {
+    var five = fiveCombos[c].map(function(i){return combo9[i];}).sort(function(a,b){return a-b;});
+    var ch = countCommon(five, lastFront);
+    if(ch<chMin || ch>chMax) return false;
+    var adj = countAdjacent(five, lastFront);
+    if(adj<adjMin || adj>adjMax) return false;
+    var tg = countTailGroups(five);
+    if(tg<tailMin || tg>tailMax) return false;
+    var sg = countSeqGroups(five);
+    if(sg<seqMin || sg>seqMax) return false;
+    var h = five[0], t = five[4];
+    if(h<headMin || h>headMax) return false;
+    if(t<tailNumMin || t>tailNumMax) return false;
+    var s = getShape(five, lastFront);
+    if(shapes.length>0) {
+      var ok=false;
+      for(var si=0;si<shapes.length;si++) if(s.indexOf(shapes[si])>-1) { ok=true; break; }
+      if(!ok) return false;
+    }
+    if(!checkZones(five, zones)) return false;
+  }
+  return true;
+}
+
+function getCombinations(arr, k) {
+  var res = [];
+  function combine(start, curr) {
+    if(curr.length===k) { res.push(curr.slice()); return; }
+    for(var i=start;i<arr.length;i++) { curr.push(arr[i]); combine(i+1,curr); curr.pop(); }
+  }
+  combine(0,[]);
+  return res;
+}
+
+function generate() {
+  document.getElementById("loading").style.display = "block";
+  document.getElementById("results").innerHTML = "";
+  document.getElementById("exportSection").style.display = "none";
+  results = [];
+
+  setTimeout(function() {
+    try {
+      var fixCh = getSelectedNums("fixCh");
+      var fixAdj = getSelectedNums("fixAdj");
+      var fixTail = getSelectedNums("fixTail");
+      var fixSeq = getSelectedNums("fixSeq");
+      var fixHead = getSelectedNums("fixHead");
+      var fixTailNum = getSelectedNums("fixTailNum");
+
+      var mandatory = [];
+      [fixCh,fixAdj,fixTail,fixSeq,fixHead,fixTailNum].forEach(function(arr){ arr.forEach(function(n){ if(mandatory.indexOf(n)===-1) mandatory.push(n); }); });
+
+      var allNums = [];
+      for(var i=1;i<=35;i++) allNums.push(i);
+
+      var found = [];
+      var attempts = 0;
+      var maxAttempts = 5000;
+
+      while(found.length<50 && attempts<maxAttempts) {
+        attempts++;
+        var combo = mandatory.slice();
+        var remaining = allNums.filter(function(n){return combo.indexOf(n)===-1;});
+        shuffle(remaining);
+        while(combo.length<9) { combo.push(remaining.pop()); }
+        combo.sort(function(a,b){return a-b;});
+
+        if(check5From9(combo)) {
+          var key = combo.join(",");
+          var exists = false;
+          for(var f=0;f<found.length;f++) if(found[f].join(",")===key) { exists=true; break; }
+          if(!exists) {
+            found.push(combo);
+            var head=combo[0], tail=combo[8];
+            var ch=countCommon(combo,lastFront), adj=countAdjacent(combo,lastFront);
+            var tg=countTailGroups(combo), sg=countSeqGroups(combo);
+            var shape=getShape(combo,lastFront);
+            results.push({nums:combo,head:head,tail:tail,ch:ch,adj:adj,tg:tg,sg:sg,shape:shape});
+          }
+        }
+      }
+
+      showResults();
+    } catch(e) {
+      showToast("生成出错: " + e.message);
+    }
+    document.getElementById("loading").style.display = "none";
+  }, 100);
+}
+
+function shuffle(arr) {
+  for(var i=arr.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=arr[i]; arr[i]=arr[j]; arr[j]=t; }
+}
+
+function showResults() {
+  var el = document.getElementById("results");
+  if(results.length===0) { el.innerHTML = "<p style='color:#999;text-align:center;padding:20px'>未生成符合条件的组合，请调整规则后重试</p>"; return; }
+  var html = "<h3>✅ 生成 " + results.length + " 组 9 码组合</h3>";
+  for(var i=0;i<Math.min(results.length,20);i++) {
+    var r = results[i];
+    html += '<div class="result-item"><div class="result-nums">' + r.nums.join(" ") + '</div><div class="stats">龙头:'+r.head+' 凤尾:'+r.tail+' | 重号:'+r.ch+' 相邻:'+r.adj+' | 同尾:'+r.tg+'组 连号:'+r.sg+'组 | '+r.shape.join(",")+'</div></div>';
+  }
+  el.innerHTML = html;
+  document.getElementById("exportSection").style.display = "block";
+}
+
+function copyResult() {
+  if(results.length===0) return showToast("没有结果可复制");
+  var text = results.map(function(r){return r.nums.join(" ");}).join("\n");
+  if(navigator.clipboard) navigator.clipboard.writeText(text).then(function(){showToast("已复制 "+results.length+" 组号码");});
+  else showToast("复制失败，请手动选择");
+}
+
+function exportTicket() {
+  if(results.length===0) return;
+  var text = "大乐透9码复式投注票\n依据: 第"+currentIssue.issue+"期\n前区: "+lastFront.join(" ")+" + 后区: "+currentIssue.back.join(" ")+"\n\n";
+  results.slice(0,10).forEach(function(r,i){ text+=(i+1)+". "+r.nums.join(" ")+" (126注×2元=252元, 追加378元)\n"; });
+  text+="\n⚠️ 请到体彩官方渠道购彩";
+  if(navigator.clipboard) navigator.clipboard.writeText(text).then(function(){showToast("投注票已复制");});
+}
+
+function exportCSV() {
+  if(results.length===0) return;
+  var csv = "序号,9码组合,龙头,凤尾,重号,相邻,同尾组,连号组,形态\n";
+  results.forEach(function(r,i){ csv+=((i+1)+","+r.nums.join(" ")+","+r.head+","+r.tail+","+r.ch+","+r.adj+","+r.tg+","+r.sg+","+r.shape.join(" ")+"\n"); });
+  downloadFile("dlt_9ma.csv", csv);
+  showToast("CSV已导出");
+}
+
+function exportJSON() {
+  if(results.length===0) return;
+  downloadFile("dlt_9ma.json", JSON.stringify({issue:currentIssue.issue, base:lastFront, results:results}, null, 2));
+  showToast("JSON已导出");
+}
+
+function downloadFile(name, content) {
+  var blob = new Blob([content], {type:"text/plain;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+}
+
+function updateData() {
+  showToast("联网更新中...");
+  // 实际联网需部署到服务器，此处提示
+  setTimeout(function(){ showToast("请在有网络环境下部署到服务器后使用联网功能"); }, 1000);
+}
+
+function showToast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  setTimeout(function(){t.style.display="none";}, 2500);
+}
+
+init();
+</script>
+</body>
+</html>

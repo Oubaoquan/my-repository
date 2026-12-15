@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>大乐透条件选号器</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--red:#e5342b;--blue:#1a6fd4;--bg:#f4f6fa;--card:#fff;--line:#e7ebf2;--txt:#1e2430;--sub:#7b8494;--gr:#16a34a}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);padding-bottom:40px}
+.wrap{max-width:820px;margin:0 auto;padding:12px}
+header{background:linear-gradient(135deg,#c62828,#e53935 55%,#f4511e);color:#fff;padding:16px 18px;border-radius:16px;box-shadow:0 6px 18px rgba(198,40,40,.25)}
+header h1{font-size:19px;letter-spacing:1px}
+header p{font-size:12px;opacity:.85;margin-top:4px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-top:12px;box-shadow:0 2px 10px rgba(30,40,60,.05)}
+.card>h2{font-size:15px;display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.card>h2:before{content:"";width:4px;height:15px;background:var(--red);border-radius:2px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.row:last-child{margin-bottom:0}
+.lb{font-size:13px;color:var(--sub);min-width:62px;flex:none}
+.seg{display:flex;flex-wrap:wrap;background:#eef1f6;border-radius:9px;padding:3px;gap:3px;flex:1;min-width:0}
+.seg button{flex:1 1 auto;min-width:44px;border:0;background:transparent;padding:8px 5px;font-size:13px;color:#525c6b;border-radius:7px;cursor:pointer;white-space:nowrap;transition:.12s;-webkit-user-select:none;user-select:none}
+.seg button:active{transform:scale(.94);background:#e3e7ef}
+.chip:active{transform:scale(.9)}
+button.act:active,button.gh:active{transform:scale(.97);filter:brightness(.95)}
+.seg button.on{background:#fff;color:var(--red);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.chip{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fafbfd;font-size:13px;color:#3a4351;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.12s;font-variant-numeric:tabular-nums}
+.chip.blue{color:var(--blue)}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600;transform:scale(1.06)}
+.chip.on.blue{background:var(--blue);border-color:var(--blue)}
+.chip.dis{opacity:.25;pointer-events:none}
+.rng{flex:1;display:flex;align-items:center;gap:6px}
+.rng select{flex:1;min-width:0;padding:8px 4px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fafbfd;color:var(--txt);text-align:center}
+.rng span{color:var(--sub);font-size:12px}
+.num-in{width:64px;padding:8px 6px;border:1px solid var(--line);border-radius:8px;font-size:14px;text-align:center;background:#fafbfd;color:var(--txt)}
+.inline{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mini{font-size:12px;color:var(--sub)}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--red)}
+.opt{display:flex;align-items:center;gap:6px;font-size:13px;background:#f4f6fa;border:1px solid var(--line);padding:6px 9px;border-radius:8px;cursor:pointer}
+.tip{font-size:11px;color:var(--sub);margin-top:8px;line-height:1.6;background:#f8f9fc;padding:8px;border-radius:8px}
+.err{color:#d9480f;font-size:12px;margin-top:8px;line-height:1.6;display:none}
+.btns{display:flex;gap:10px;margin-top:14px;position:sticky;bottom:10px}
+button.act{flex:1;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,#e53935,#f4511e);box-shadow:0 4px 14px rgba(229,57,53,.35);cursor:pointer}
+button.act:active{transform:scale(.98)}
+.btn-row3{display:flex;flex-direction:column;gap:10px;width:100%}
+button.gh{flex:none;padding:14px 16px;background:#fff;color:#39415a;border:1px solid var(--line);box-shadow:0 2px 8px rgba(30,40,60,.06);font-size:14px;font-weight:600;border-radius:12px;cursor:pointer}
+.manu{display:none;margin:10px 0;padding:12px;border:1px dashed #d9deea;border-radius:12px;background:#fff}
+.manu label{font-size:12px;color:var(--sub)}
+.manu input{width:100%;margin:6px 0 10px;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:15px;letter-spacing:1px}
+.last{display:block;background:linear-gradient(135deg,#fff5f5,#f2f7ff);border:1px dashed #f0b9b5;border-radius:12px;padding:10px 12px;margin-top:12px}
+.b{display:inline-flex;align-items:center;justify-content:center;min-width:27px;height:27px;padding:0 4px;border-radius:50%;background:var(--red);color:#fff;font-size:13px;font-weight:600;margin-right:4px;font-variant-numeric:tabular-nums}
+.b.bl{background:var(--blue)}
+.stat{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:#4a5262}
+.stat div{background:#f4f6fa;padding:6px 10px;border-radius:8px}
+.stat b{color:var(--red)}
+.res{margin-top:12px}
+.res-h{display:flex;align-items:center;justify-content:space-between;font-size:14px;margin-bottom:8px}
+.res-h span{color:var(--sub);font-size:12px}
+.tb{width:100%;border-collapse:collapse;font-size:13px}
+.tb th,.tb td{padding:7px 4px;text-align:center;border-bottom:1px solid var(--line)}
+.tb th{color:var(--sub);font-weight:500;font-size:12px;background:#fafbfd}
+.tb td.n{font-weight:700;color:var(--red);letter-spacing:.5px}
+.empty{text-align:center;color:var(--sub);font-size:13px;padding:24px 0}
+.foot{font-size:11px;color:#9aa2b1;text-align:center;margin-top:18px;line-height:1.7}
+.hist{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.hist-h{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px}
+.hist-h b{color:var(--red)}
+.hrow{display:flex;align-items:center;gap:6px;font-size:12px;padding:6px 0;border-bottom:1px solid #f2f4f8;white-space:nowrap;overflow-x:auto}
+.hrow .hn{color:#1e2430;font-weight:700;min-width:44px}
+.hrow .hd{color:#9aa2b1;font-size:11px;min-width:64px}
+.hrow .b{width:24px;height:24px;font-size:11px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#fff0ef;color:var(--red);font-weight:600;flex:none}
+.hrow .b.bl{background:#eaf1fc;color:var(--blue)}
+.hrow button{flex:none;border:1px solid var(--line);background:#fbfcfe;border-radius:8px;font-size:11px;color:#4a5262;padding:4px 8px}
+.hrow button.on{background:var(--red);border-color:var(--red);color:#fff}
+.hmsg{font-size:11px;color:#9aa2b1;padding:6px 0}
+.badge{font-size:11px;padding:2px 7px;border-radius:20px;background:#fff0ef;color:var(--red);margin-left:auto;font-weight:500}
+details{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+summary{font-size:13px;color:#4a5262;cursor:pointer;font-weight:600}
+summary:after{content:" ▾";color:var(--sub)}
+details[open] summary:after{content:" ▴"}
+details .row{padding-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>🎯 大乐透条件选号器</h1>
+  <p>前区 5 个（01-35） · 后区 2 个（01-12） · 支持单式 / 复式 / 手选 + 区段、胆码、杀号 + 形态条件 · 可联网查近 10 期开奖</p>
+</header>
+
+<div class="manu" id="manuBox"><label>手动录入：期号 前区5个 后区2个（空格分隔）</label><input id="manuIn" placeholder="例：26126 05 11 17 25 34 04 06" inputmode="numeric"><button class="gh" onclick="submitManual()">保存并用于计算</button> <button class="gh" onclick="openManual()">取消</button></div>
+<div class="last" id="lastBox">
+  <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:12px;color:var(--sub)">上期开奖</span><span id="lastNo" style="font-size:14px;color:#1e2430;font-weight:700">未设置</span></div>
+  <div id="lastBalls" style="margin-top:8px;white-space:nowrap;overflow-x:auto;padding-bottom:2px"></div>
+  <div style="margin-top:8px;display:flex;gap:8px">
+    <button class="gh" style="flex:1;padding:8px 12px;font-size:12px" onclick="fetchLatest(true)">🔄 联网更新</button>
+    <button class="gh" style="flex:1;padding:8px 12px;font-size:12px" onclick="openManual()">✎ 手动录入</button>
+  </div>
+  <div class="hist" id="histBox">
+    <div class="hist-h">📅 近期开奖 <b id="histCnt">0</b> 期（点“用这期”即可切换对比期）
+      <button class="gh" style="margin-left:auto;padding:4px 10px;font-size:11px" onclick="fetchLatest(true)">刷新</button>
+    </div>
+    <div id="histList"><div class="hmsg">尚未获取，点上方“联网更新”或“刷新”</div></div>
+  </div>
+</div>
+
+<!-- 1 单复式 -->
+<div class="card">
+  <h2>① 单式 / 复式</h2>
+  <div class="row"><div class="lb">选号方式</div>
+    <div class="seg" id="modeSeg">
+      <button data-v="single" class="on">单式</button>
+      <button data-v="multi">复式</button>
+      <button data-v="manual">手选</button>
+    </div>
+  </div>
+  <div class="row" id="cntRow" style="display:none"><div class="lb">复式个数</div>
+    <div class="seg" id="cntSeg"></div>
+  </div>
+  <div class="row" id="manualRow" style="display:none;align-items:flex-start">
+    <div class="lb" style="padding-top:6px">手选号</div>
+    <div style="flex:1">
+      <div class="chips" id="pickChips"></div>
+      <div class="row"><div class="lb">后区码数</div><input type="number" id="backN" value="2" min="2" max="12" style="width:80px"></div>
+    <div class="mini" style="margin-top:6px">前区已选 <b id="pickCnt">0</b> 个（至少 5 个），后区已选 <b id="pickCntB">0</b> 个（至少 2 个），点“生成组合”展开全部投注。</div>
+    </div>
+  </div>
+  <div class="tip">单式＝每组 1 注（前 5 + 后 2），填几组就出几注、互不重复；复式＝按“几码”生成方案，每组都是一套复式票，按上方“组数”给出几组，注数随码数快速增加。手选＝自己点球，再按复式展开。</div>
+</div>
+
+<!-- 2 范围 + 杀号 + 后区胆码 -->
+<div class="card">
+  <h2>② 选号范围 · 前区/后区杀号 · 后区胆码</h2>
+  <div class="row"><div class="lb">前区</div>
+    <div class="rng"><select id="r1a"></select><span>—</span><select id="r1b"></select></div>
+    <label class="opt" id="oddEvenLab"><input type="checkbox" id="oddEven">奇偶均衡（排除 1:4 / 4:1）</label>
+  </div>
+  <div class="row" style="align-items:flex-start"><div class="lb" style="padding-top:6px">后区</div>
+    <div style="flex:1"><div class="chips" id="backRangeChips"></div>
+    <div class="mini" style="margin-top:4px">点选要用的后区号码，取消＝该号不出，至少留 2 个</div></div>
+  </div>
+  <div class="row"><div class="lb" style="padding-top:6px">前区胆码</div>
+    <div style="flex:1"><div class="chips" id="danFChips"></div>
+    <div class="mini" id="danFTip" style="margin-top:4px">从 1-35 中点 1-4 个号码作为胆码：每组前区都含它们；再点一次取消，可以不选。与前区杀号、前区范围不可冲突。</div></div>
+  </div>
+  <div class="row" style="margin-bottom:0"><div class="lb">后区胆码</div>
+    <div style="flex:1"><div class="chips" id="danBChips"></div>
+    <div class="mini" id="danBTip" style="margin-top:4px">点一个号码设为胆码（每组后区都含它）；再点一次取消，点别的号直接更换。与后区杀号不可重复。</div></div>
+  </div>
+    <div class="row" style="align-items:flex-start"><div class="lb" style="padding-top:6px">前区杀号</div>
+    <div style="flex:1"><div class="chips" id="killFChips"></div>
+    <div class="mini" style="margin-top:4px">点选的前区号码永不出现；再点一次取消。最多 20 个。</div></div>
+  </div>
+  <div class="row" style="align-items:flex-start"><div class="lb" style="padding-top:6px">后区杀号</div>
+    <div style="flex:1"><div class="chips" id="killBChips"></div>
+    <div class="mini" style="margin-top:4px">点选的后区号码永不出现；再点一次取消。至少保留 2 个可选号。</div></div>
+  </div>
+</div>
+
+<!-- 条件 -->
+<div class="card">
+  <div class="card-h">前区区段选择 <span class="mini">01-35 平均分 5 段，默认全选；取消勾选＝该段不出号</span></div>
+  <div class="row"><div class="seg" id="zoneSeg" data-multi="1"></div></div>
+  <div class="tip">第1段 01-07 ｜ 第2段 08-14 ｜ 第3段 15-21 ｜ 第4段 22-28 ｜ 第5段 29-35；与前区范围、杀号同时生效。</div>
+</div>
+<div class="card">
+  <h2>④ 形态条件</h2>
+  <div class="row"><div class="lb">重号个数</div>
+    <div class="seg" id="repSeg"></div>
+    <div class="mini" style="margin-top:4px">与上期前区相同号码的个数；不限＝不检查</div>
+  </div>
+  <div class="row"><div class="lb">相邻号个数</div>
+    <div class="seg" id="adjSeg"></div>
+    <div class="mini" style="margin-top:4px">与上期任一号码相差 1 的个数；不限＝不检查</div>
+  </div>
+  <div class="row"><div class="lb">同尾号组数</div>
+    <div class="seg" id="tailSeg"></div>
+    <div class="mini" style="margin-top:4px">个位数相同的号码组数，如 03-13-23 算 1 组；不限＝不检查</div>
+  </div>
+  <div class="row"><div class="lb">连号</div>
+    <div class="seg" id="connSeg"></div>
+  </div>
+  <div class="row"><div class="lb">区间形态</div>
+    <div class="seg" id="formSeg"></div>
+  </div>
+  <div class="row"><div class="lb">和值</div>
+    <div class="inline"><input class="num-in" id="sumMin" placeholder="最小" inputmode="numeric"><span class="mini">—</span><input class="num-in" id="sumMax" placeholder="最大" inputmode="numeric"><span class="mini">留空＝不限（5 码理论范围 15-165）</span></div>
+  </div>
+  <div class="row" style="align-items:flex-start"><div class="lb" style="padding-top:6px">奇偶比</div>
+    <div class="seg" id="oeSeg" style="flex:4"></div>
+  </div>
+  <div class="row" style="align-items:flex-start"><div class="lb" style="padding-top:6px">大小比</div>
+    <div class="seg" id="bsSeg" style="flex:4"></div>
+  </div>
+  <div class="row" style="margin-bottom:0"><label class="opt"><input type="checkbox" id="applyBack" checked> 后区也受“重号/相邻号/区间形态”约束</label></div>
+  <div class="tip">
+    <b>重号</b>：与上期前区相同的个数；<b>相邻号</b>：与上期任一号码相差 1 的个数；<b>同尾号</b>：个位数相同的号码组数，如 03-13-23 算 1 组；<b>连号</b>：二连＝至少 1 组两连号，三连＝至少含 1 组三连号，<b>不限</b>＝不检查连号，无连号＝结果中不能有任何连号（与二连/三连互斥）；<b>区间形态</b>：以<b>上期龙头/凤尾为界</b>——左超（龙头&lt;上龙头 且 凤尾≤上凤尾）、右超（龙头≥上龙头 且 凤尾&gt;上凤尾）、内包（龙头≥上龙头 且 凤尾≤上凤尾）、外包（龙头&lt;上龙头 且 凤尾&gt;上凤尾）。区间形态与重号/相邻等是<b>硬约束</b>，条件叠加过多可能无解，程序会自动放宽并提示。
+  </div>
+  <div class="err" id="errBox"></div>
+</div>
+
+<div class="btns">
+  <button class="act" id="genBtn" onclick="generate()">🎲 生成号码</button>
+  <input class="num-in" id="grpN" type="number" min="1" max="200" value="10" inputmode="numeric" style="width:60px"> <span class="mini" style="align-self:center">组</span>
+  <div class="btn-row3">
+    <button class="gh" onclick="exportTxt()">导出TXT</button>
+    <button class="gh" onclick="exportXls()">导出WPS表格</button>
+    <button class="gh" onclick="exportDoc()">导出WPS文档</button>
+  </div>
+</div>
+
+<div class="card res" id="resCard" style="display:none">
+  <div class="res-h"><b id="resTitle">结果</b><span id="resSub"></span></div>
+  <div id="resBody"></div>
+</div>
+
+<div class="foot">
+  号码由浏览器本地随机算法生成，仅供娱乐参考，不构成任何中奖承诺。<br>
+  开奖数据来自中国体育彩票官方接口（webapi.sporttery.cn），如网络受限可手动填写上期号码。
+  <div style="margin-top:6px"><a href="javascript:;" onclick="manualInput()" style="color:#1a6fd4">✎ 手动录入上期开奖号</a></div>
+</div>
+</div>
+
+<script>
+/* ================= 数据源 ================= */
+var API_500='https://datachart.500.com/dlt/history/newinc/history.php?limit=%d&sort=0';
+var PAGE=30;                 /* 一次抓 30 期，本地保留近 30 期，界面展示近 10 期 */
+var PROXY='https://api.allorigins.win/raw?url=';
+var apiURLs=function(){return []};
+/* 解析 500彩票网 历史开奖页（GBK 编码，表格行 class="t_tr1/t_tr2"） */
+function parse500(text){
+  var rows=text.match(/<tr class="t_tr\d+">[\s\S]*?<\/tr>/g)||[];
+  var out=[];
+  rows.forEach(function(r){
+    var tds=r.match(/<td[^>]*>[\s\S]*?<\/td>/g)||[];
+    if(tds.length<16)return;
+    var g=function(i){return (tds[i]||'').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').trim()};
+    var num=g(1); if(!/^\d{5,7}$/.test(num))return;
+    var f=[g(2),g(3),g(4),g(5),g(6)].map(Number);
+    var b=[g(7),g(8)].map(Number);
+    var d={num:num,date:g(15)||'',f:f,b:b};
+    if(validDraw(d))out.push(d);
+  });
+  return out;
+}
+function decodeGBK(buf){
+  if(typeof TextDecoder!=='undefined'){try{return new TextDecoder('gb18030').decode(buf)}catch(e){}}
+  var bin='';var bytes=new Uint8Array(buf);for(var i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+  return decodeURIComponent(escape(bin));
+}
+function fetch500(url){
+  return fetch(url,{headers:{'Accept':'text/html'}}).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.arrayBuffer();
+  }).then(function(ab){
+    var t=decodeGBK(ab);
+    var arr=parse500(t);
+    if(!arr.length)throw new Error('解析不到开奖数据');
+    return arr;
+  });
+}
+function fetchJSON(url){
+  return fetch(url,{headers:{'Referer':'https://www.sporttery.cn/','Accept':'application/json'}}).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.text();
+  }).then(function(t){
+    var d;try{d=JSON.parse(t)}catch(e){throw new Error('返回不是 JSON')}
+    if(!d||!d.value||!d.value.list)throw new Error('数据格式异常');
+    return d;
+  });
+}
+function fetchAny(){
+  var us=apiURLs(),i=0;
+  function next(){
+    if(i>=us.length)return Promise.reject(new Error('all failed'));
+    var u=us[i++];
+    return fetchJSON(u).catch(function(){return next()});
+  }
+  return next();
+}
+var FALLBACK=[
+ {num:'26126',date:'2026-11-04',f:'05 11 17 25 34',b:'04 06'},
+ {num:'26125',date:'2026-11-02',f:'12 13 23 25 29',b:'07 10'},
+ {num:'26124',date:'2026-10-31',f:'12 14 18 22 27',b:'01 09'},
+ {num:'26123',date:'2026-10-28',f:'13 18 19 20 28',b:'09 11'},
+ {num:'26122',date:'2026-10-26',f:'02 14 21 22 24',b:'02 12'}
+];
+var OFFLINE=[
+ {num:'26128',date:'2026-11-09',f:[3,13,20,25,34],b:[9,12]},
+ {num:'26127',date:'2026-11-07',f:[5,6,17,18,27],b:[3,12]},
+ {num:'26126',date:'2026-11-04',f:[5,11,17,25,34],b:[4,6]},
+ {num:'26125',date:'2026-11-02',f:[12,13,23,25,29],b:[7,10]},
+ {num:'26124',date:'2026-10-31',f:[12,14,18,22,27],b:[1,9]},
+ {num:'26123',date:'2026-10-28',f:[13,18,19,20,28],b:[9,11]},
+ {num:'26122',date:'2026-10-26',f:[2,14,21,22,24],b:[2,12]},
+ {num:'26121',date:'2026-10-24',f:[6,8,19,24,25],b:[1,8]},
+ {num:'26120',date:'2026-10-21',f:[1,6,10,15,32],b:[3,4]},
+ {num:'26119',date:'2026-10-19',f:[3,6,20,24,32],b:[4,7]},
+ {num:'26118',date:'2026-10-17',f:[2,9,21,26,32],b:[6,12]},
+ {num:'26117',date:'2026-10-14',f:[4,13,19,29,31],b:[2,12]},
+ {num:'26116',date:'2026-10-12',f:[9,18,22,25,35],b:[1,10]},
+ {num:'26115',date:'2026-10-10',f:[12,20,32,33,35],b:[6,7]},
+ {num:'26114',date:'2026-10-07',f:[8,12,15,29,30],b:[9,12]},
+ {num:'26113',date:'2026-10-05',f:[2,4,6,10,11],b:[1,10]},
+];
+var draw=null;   /* 参考号码：所有筛选条件都以它为准 */
+var ref=null;
+
+function parseDraw(item){
+  var r=(item.lotteryDrawResult||'').split(/\s+/).map(Number);
+  return {num:item.lotteryDrawNum,date:item.lotteryDrawTime,f:r.slice(0,5),b:r.slice(5,7)};
+}
+function saveLocal(d){try{localStorage.setItem('dlt_draw',JSON.stringify(d))}catch(e){}}
+function saveHist(list,mode){histList=list||[];histMode=mode||'net';
+  try{localStorage.setItem('dlt_hist',JSON.stringify({list:histList,mode:histMode,at:Date.now()}))}catch(e){}}
+function loadHist(){try{var s=localStorage.getItem('dlt_hist');if(s){var o=JSON.parse(s);
+  if(o&&o.list&&o.list.length&&validDraw(o.list[0]))return o}}catch(e){}return null}
+function mergeHist(list){
+  var seen={},out=[];
+  list.concat(histList).forEach(function(d){if(validDraw(d)&&!seen[d.num]){seen[d.num]=1;out.push(d)}});
+  out.sort(function(a,b){return (b.num>a.num?1:b.num<a.num?-1:0)||0});
+  return out.slice(0,PAGE);
+}
+function saveOne(d){saveHist(mergeHist([d]),histMode);saveLocal(d);}
+function setActive(d,src){draw=d;ref=d;if(validDraw(d))saveLocal(d);renderDraw();
+  if(src)document.getElementById('histMsg').textContent=src;}
+function validDraw(d){return d&&d.f&&d.b&&d.f.length===5&&d.b.length===2&&d.f.every(function(x){return x>=1&&x<=35})&&d.b.every(function(x){return x>=1&&x<=12})}
+function loadLocal(){try{var s=localStorage.getItem('dlt_draw');var d=s&&JSON.parse(s);if(validDraw(d))return d}catch(e){}return null}
+
+function renderDraw(){syncOddEven();
+  if(!validDraw(draw)){document.getElementById('lastNo').textContent='未设置参考期';document.getElementById('lastBalls').innerHTML='';buildFormSeg();syncOddEven();renderHist();return}
+  document.getElementById('lastNo').textContent=draw.num+'期 · '+(draw.date||'');
+  var h='';
+  h+='<span style="font-size:11px;color:var(--sub);margin-right:6px">前区</span>';draw.f.forEach(function(x){h+='<span class="b">'+String(x).padStart(2,'0')+'</span>'});
+  h+='<span style="font-size:11px;color:var(--sub);margin:6px 6px 0 0">后区</span>';draw.b.forEach(function(x){h+='<span class="b bl">'+String(x).padStart(2,'0')+'</span>'});
+  document.getElementById('lastBalls').innerHTML=h;
+  buildFormSeg();syncOddEven();
+  renderHist();
+}
+function renderHist(){
+  var box=document.getElementById('histList');
+  if(!box)return;
+  var n=Math.min(10,histList.length);
+  document.getElementById('histCnt').textContent=n;
+  if(!n){box.innerHTML='<div class="hmsg" id="histMsg">'+(histMode==='manual'?'还没有历史记录':histMode==='offline'?'联网未成功，当前使用页面内置示例期':'尚未获取，点上方“联网更新”或“刷新”')+'</div>';return}
+  var h='';
+  for(var i=0;i<n;i++){
+    var d=histList[i],on=ref&&d.num===ref.num;
+    h+='<div class="hrow"'+(on?' style="background:#fff6f5;border-radius:8px"':'')+'>'+
+       '<span class="hn">'+d.num+'</span><span class="hd">'+(d.date||'')+'</span>';
+    d.f.forEach(function(x){h+='<span class="b">'+pad(x)+'</span>'});
+    d.b.forEach(function(x){h+='<span class="b bl">'+pad(x)+'</span>'});
+    h+='<button onclick="useHist(\''+d.num+'\')" class="'+(on?'on':'')+'">'+(on?'当前对比':'用这期')+'</button></div>';
+  }
+  h+='<div class="hmsg" id="histMsg">'+(histMode==='net'?(histMode==='net'?'数据来源：500彩票网历史开奖（联网获取）':histMode==='offline'?'数据来源：联网失败，当前为页面内置示例期（离线）':(histMode==='manual'?'数据来源：手动录入（未联网）':'数据来源：未知')):(histMode==='manual'?'数据来源：手动录入（未联网）':'数据来源：未知'))+'</div>';
+  box.innerHTML=h;
+}
+function useHist(num){
+  for(var i=0;i<histList.length;i++){if(histList[i].num===String(num)){
+    setActive(histList[i],'已设为参考期 '+histList[i].num+' 期，重号/相邻/同尾/首尾形态都按这一期计算');return}}
+}
+function fetchLatest(manual){
+  var no=document.getElementById('lastNo');
+  if(manual)no.textContent='联网获取中…';
+  var url=API_500.replace('%d',PAGE);
+  fetch500(url)
+   .then(function(arr){
+     saveHist(arr,'net');
+     if(!arr.some(function(x){return ref&&x.num===ref.num}))ref=arr[0];
+     draw=ref;saveLocal(draw);renderDraw();
+     if(manual)alert('联网成功，已获取 '+histList.length+' 期。\n当前参考期：'+ref.num+'（'+ref.date+'），所有筛选条件都以这一期为准。');
+   })
+   .catch(function(e){
+     var c=loadHist();
+     if(c&&c.list&&c.list.length&&c.mode!=='offline'){
+       histList=c.list;histMode=c.mode||'net';
+       if(!validDraw(ref))ref=histList[0];
+       draw=ref;renderDraw();
+       if(manual)alert('联网失败（'+(e&&e.message||'网络错误')+'）\n已改用本地缓存的近 '+Math.min(10,histList.length)+' 期，参考期：'+ref.num+' 期。');}
+     else{histList=OFFLINE.slice();histMode='offline';ref=OFFLINE[0];draw=ref;renderDraw();
+       if(manual)alert('联网失败（'+(e&&e.message||'网络错误')+'）\n本地也没有缓存，已切换到页面内置的 '+OFFLINE.length+' 期离线数据，参考期：'+ref.num+' 期。\n联网后开奖数据会自动更新，也可以点“手动录入”填最新一期。');}
+   });
+}
+
+function openManual(){
+  var p=document.getElementById('manuBox');
+  p.style.display=p.style.display==='block'?'none':'block';
+  if(draw)document.getElementById('manuIn').value=draw.num+' '+draw.f.concat(draw.b).map(pad).join(' ');
+}
+function submitManual(){
+  var s=document.getElementById('manuIn').value;
+  var a=s.replace(/[,，、;；]/g,' ').split(/\s+/).filter(function(x){return x!==''}).map(Number);
+  var bad=a.some(function(x){return isNaN(x)||x<1});
+  if(a.length<8||bad){alert('格式：期号 前区5个 后区2个\n例：26126 05 11 17 25 34 04 06');return}
+  var num=a[0],rest=a.slice(1);
+  var f=rest.slice(0,5),b=rest.slice(5,7);
+  if(f.some(function(x){return x>35})||b.some(function(x){return x>12})){alert('前区1-35，后区1-12');return}
+  var nd={num:String(num),date:'手动录入',f:f.sort(function(x,y){return x-y}),b:b.sort(function(x,y){return x-y})};
+  var left=histList.filter(function(x){return x.num!==nd.num});
+  saveHist([nd].concat(left),'manual');
+  setActive(nd,'已手动录入 '+nd.num+' 期并设为参考期，重号/相邻/同尾/首尾形态都按这一期计算');
+  document.getElementById('manuBox').style.display='none';
+}
+
+/* ================= UI 构建 ================= */
+function pad(n){return String(n).padStart(2,'0')}
+function segInit(id,vals,def,fmt){
+  var el=document.getElementById(id);
+  el.innerHTML=vals.map(function(v){return '<button type="button" data-v="'+v+'"'+(v===def?' class="on"':'')+'>'+(fmt?fmt(v):v)+'</button>'}).join('');
+  el.addEventListener('click',function(e){
+    var t=e.target;
+    while(t&&t!==el&&!t.dataset.v)t=t.parentNode;
+    if(!t||t===el)return;
+    var b=t;
+    if(b.dataset.v==='_c'){
+      var on=b.classList.contains('on');
+      el.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});
+      if(!on)b.classList.add('on');
+    }else if(el.dataset.multi==='1'){
+      b.classList.toggle('on');
+      if(!el.querySelector('button.on'))b.classList.add('on');
+    }else{
+      el.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});
+      b.classList.add('on');
+    }
+    if(typeof onSegClick==='function')onSegClick(el,b);
+  });
+}
+function segVal(id){var e=document.querySelector('#'+id+' button.on');return e?e.dataset.v:'0'}
+function segVals(id){return [].slice.call(document.querySelectorAll('#'+id+' button.on')).map(function(e){return e.dataset.v})}
+function syncOddEven(){var lab=document.getElementById('oddEvenLab'),off=segVal('oeSeg')!=='any';
+  if(!lab)return;lab.style.opacity=off?.45:1;lab.style.pointerEvents=off?'none':'';
+  if(off)document.getElementById('oddEven').checked=false;}
+
+segInit('repSeg',['any','0','1','2','3','4','5'],'any',function(v){return v==='any'?'不限':v+' 个'});
+segInit('adjSeg',['any','0','1','2','3','4'],'any',function(v){return v==='any'?'不限':v+' 个'});
+segInit('tailSeg',['any','0','1','2','3'],'any',function(v){return v==='any'?'不限':v+' 组'});
+var ZLAB=[{label:'第1段',r:'01-07号'},{label:'第2段',r:'08-14号'},{label:'第3段',r:'15-21号'},{label:'第4段',r:'22-28号'},{label:'第5段',r:'29-35号'}];
+segInit('zoneSeg',['0','1','2','3','4'],'0',function(v){return ZLAB[v].label});
+document.getElementById('zoneSeg').querySelectorAll('button').forEach(function(b){b.classList.add('on')});
+segInit('connSeg',['any','2','3','_c'],'any',function(v){return v==='any'?'不限':v==='2'?'至少二连':v==='3'?'至少三连':'无连号'});
+document.getElementById('oeSeg').dataset.multi='1';document.getElementById('bsSeg').dataset.multi='1';document.getElementById('formSeg').dataset.multi='1';
+segInit('oeSeg',['any','allO','allE','1:4','2:3','3:2','4:1'],'any',function(v){return v==='any'?'不限':v==='allO'?'全奇':v==='allE'?'全偶':v.split(':')[0]+'奇'+v.split(':')[1]+'偶'});
+document.getElementById('oeSeg').querySelectorAll('button').forEach(function(b){if(b.dataset.v==='allO')b.textContent='全奇';if(b.dataset.v==='allE')b.textContent='全偶';else if(b.dataset.v.indexOf(':')>0)b.textContent=b.dataset.v.split(':')[0]+'奇'+b.dataset.v.split(':')[1]+'偶'});
+segInit('bsSeg',['any','1:4','2:3','3:2','4:1'],'any',function(v){return v==='any'?'不限':v.split(':')[0]+'大'+v.split(':')[1]+'小'});
+
+var FORMS=[['auto','不限'],['left','左超'],['right','右超'],['inner','内包'],['outer','外包']];
+function buildFormSeg(){
+  var prev=draw?segVal('formSeg'):'auto';
+  var el=document.getElementById('formSeg');
+  el.innerHTML=FORMS.map(function(f){return '<button data-v="'+f[0]+'"'+(f[0]===prev?' class="on"':'')+'>'+f[1]+'</button>'}).join('');
+}
+buildFormSeg();
+
+/* 单/复式 */
+var mode='single';
+document.getElementById('modeSeg').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var prev=cntVal();
+  if(mode!=='single'&&mode!=='manual')lastCnt=prev;
+  mode=b.dataset.v;
+  this.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+  document.getElementById('cntRow').style.display=(mode!=='single')?'flex':'none';
+    document.getElementById('manualRow').style.display=(mode==='manual')?'flex':'none';
+});
+var cntSeg=document.getElementById('cntSeg');
+cntSeg.innerHTML=[6,7,8,9,10,11,12].map(function(n){return '<button data-v="'+n+'"'+(n===6?' class="on"':'')+'>'+n+'码</button>'}).join('');
+cntSeg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;this.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');});
+function entrySize(m){return m==='single'?5:(m==='manual'?0:cntVal())}
+function cntVal(){var e=cntSeg.querySelector('button.on');if(e)return +e.dataset.v;e=cntSeg.querySelector('button[data-v="'+lastCnt+'"]');if(e)e.classList.add('on');return lastCnt}
+var lastCnt=6;
+
+/* 号码球 */
+var danB={},killF={},killB={},pickF={},pickB={};
+function balls(elId,arr,state,cls,max,onToggle){
+  var el=document.getElementById(elId);
+  el.innerHTML=arr.map(function(n){return '<div class="chip '+(cls||'')+(state[n]?' on':'')+'" data-n="'+n+'">'+pad(n)+'</div>'}).join('');
+  el.onclick=function(e){var c=e.target.closest('.chip');if(!c)return;var n=+c.dataset.n;
+    if(!state[n]&&Object.keys(state).length>=max){alert('最多选 '+max+' 个');return}
+    state[n]=!state[n];c.classList.toggle('on');onToggle&&onToggle();};
+}
+var F=[];for(var i=1;i<=35;i++)F.push(i);
+var B=[];for(var i=1;i<=12;i++)B.push(i);
+function renderKill(){
+  balls('killFChips',F,killF,'',20,function(){renderBackSel&&renderBackSel()});
+  balls('killBChips',B,killB,'bl',10,function(){renderBackSel&&renderBackSel()});
+}
+renderKill();
+function renderPick(){
+  balls('pickChips',F,pickF,'',12);
+  var el=document.getElementById('pickChips');
+  B.forEach(function(n){
+    var d=document.createElement('div');d.className='chip blue'+(pickB[n]?' on':'');d.textContent=pad(n);d.dataset.n=n;
+    d.onclick=function(){if(!pickB[n]&&Object.keys(pickB).length>=6){alert('后区最多选 6 个');return}pickB[n]=!pickB[n];renderPick()};
+    el.appendChild(d);
+  });
+  document.getElementById('pickCnt').textContent=Object.keys(pickF).length;
+  document.getElementById('pickCntB').textContent=Object.keys(pickB).length;
+}
+renderPick();
+
+/* 范围 */
+function fillSelect(id,arr,def){
+  var s=document.getElementById(id);
+  s.innerHTML=arr.map(function(n){return '<option value="'+n+'"'+(n===def?' selected':'')+'>'+pad(n)+'</option>'}).join('');
+}
+fillSelect('r1a',F,1);fillSelect('r1b',F,35);
+function rangeInvalid(){
+  var a=+document.getElementById('r1a').value,b=+document.getElementById('r1b').value;
+  if(a>b){showErr('前区范围起点不能大于终点');return true}
+  var br0=backRange();var _bkNeed=mode==='multi'?cntBk():2;
+  if(br0.length<Math.max(1,_bkNeed-danBkLen())){showErr('后区保留的号码不够：后区'+(_bkNeed===1?'只需':'需要')+' '+Math.max(1,_bkNeed-danBkLen())+' 个可选号（胆码 '+danBkLen()+' 个已固定），请再勾选后区号码');return true}
+  if(singleBackDan()&&killB[singleBackDan()]){showErr('后区胆码 '+pad(singleBackDan())+' 同时被设为后区杀号，请取消其中一个');return true}
+  if(mode==='multi'&&cntVal()>b-a+1){showErr('复式码数（'+cntVal()+'）超过前区范围（'+(b-a+1)+' 个号），请调小码数或扩大范围');return true}
+  return false;
+}
+
+/* ================= 组合数学 ================= */
+function comb(n,k){if(k<0||k>n)return 0;var r=1;for(var i=0;i<k;i++)r=r*(n-i)/(i+1);return Math.round(r)}
+function combPick(arr,k,cb,limit){
+  var res=[],tmp=[];
+  function bt(start){
+    if(res.length>=limit)return true;
+    if(tmp.length===k){res.push(tmp.slice());return false}
+    for(var i=start;i<arr.length;i++){tmp.push(arr[i]);if(bt(i+1))return true;tmp.pop()}
+    return false;
+  }
+  bt(0);return res;
+}
+
+/* ================= 条件判定 ================= */
+function tailGroups(a){var m={};a.forEach(function(x){var t=x%10;m[t]=(m[t]||0)+1});return Object.keys(m).filter(function(k){return m[k]>1}).length}
+function connMax(a){var s=new Set(a),best=1;for(var i=0;i<a.length;i++){if(!s.has(a[i]-1)){var L=0;while(s.has(a[i]+L))L++;best=Math.max(best,L)}}return best}
+function adjCnt(a,prev){var s=new Set(prev),c=0;a.forEach(function(x){if(s.has(x-1)||s.has(x+1))c++});return c}
+function formOK(form,f){
+  if(!draw||form==='auto'||!f.length)return true;
+  var l=f[0],h=f[f.length-1],L=draw.f[0],H=draw.f[4];
+  if(form==='left') return l<L&&h<=H;
+  if(form==='right')return l>=L&&h>H;
+  if(form==='inner')return l>=L&&h<=H;
+  if(form==='outer')return l<L&&h>H;
+  return true;
+}
+
+
+function oeRatio(a){var o=0;a.forEach(function(x){if(x%2)o++});return o+':'+(a.length-o)}
+function bsRatio(a){var s=0;a.forEach(function(x){if(x>=18)s++});return s+':'+(a.length-s)}
+
+var ZONES=[[1,7],[8,14],[15,21],[22,28],[29,35]];
+function zoneIndex(n){for(var i=0;i<5;i++)if(n>=ZONES[i][0]&&n<=ZONES[i][1])return i;return -1}
+function zoneSel(){var on=document.querySelectorAll('#zoneSeg button.on');if(on.length===5)return null;var o={};on.forEach(function(x){o[x.dataset.v]=1});return o}
+function condOK(f,b,strict){
+  var DBG=[];
+  function CK(t,c){if(!c){DBG.push(t);window._fc=window._fc||{};window._fc[t]=(window._fc[t]||0)+1;if(typeof DBGV!=='undefined'&&window._fg!==f.join()){window._fg=f.join();window._fv=JSON.parse(JSON.stringify(DBGV));}}return c}
+  var form=segVal('formSeg');window.DBGV={f:f.join(),b:b.join(),form:form+'/'+formOK(form,f),head:f[0]+'-'+f[f.length-1]+' vs '+(draw?draw.f[0]+'-'+draw.f[draw.f.length-1]:'-'),len:f.length,backOK:(function(){var br=backRange();return b.every(function(x){return br.indexOf(x)>=0})})(),back:b.join(),backRange:backRange().join(),bDan:singleBackDan(),sum:f.reduce(function(a,x){return a+x},0),oe:oeRatio(f),bs:bsRatio(f),tail:tailGroups(f),conn:connMax(f),rep:(draw?f.filter(function(x){return draw.f.indexOf(x)>=0}).length:'-'),adj:(draw?adjCnt(f,draw.f):'-')};window._sampleF=f.slice();window._sampleB=b.slice();if(!CK('form',formOK(form,f)))return false;
+  var zs=zoneSel();if(zs){var zc={};f.forEach(function(x){zc[zoneIndex(x)]=1});for(var z in zs)if(!zc[z]){if(!CK('zone',false))return false}}
+  var rs=segVal('repSeg'),as=segVal('adjSeg'),ts=segVal('tailSeg'),cs=segVals('connSeg');
+  var r=draw?f.filter(function(x){return draw.f.indexOf(x)>=0}).length:0;
+  var ad=draw?adjCnt(f,draw.f):0;
+  if(rs!=='any'&&!CK('rep',(+rs)===r))return false;
+  if(as!=='any'&&!CK('adj',(+as)===ad))return false;
+  if(ts!=='any'&&!CK('tail',(+ts)===tailGroups(f)))return false;
+  var cm=connMax(f);
+  if(cs.indexOf('2')>=0&&!CK('conn2',cm>=2))return false;
+  if(cs.indexOf('3')>=0&&!CK('conn3',cm>=3))return false;
+  if(cs.indexOf('_c')>=0&&cs.length>1&&!CK('conn0',cm===0))return false;
+  var sm=f.reduce(function(a,x){return a+x},0);
+  var mn=document.getElementById('sumMin').value,mx=document.getElementById('sumMax').value;
+  if(mn!==''&&!CK('sumMin',sm>=(+mn)))return false;
+  if(mx!==''&&!CK('sumMax',sm<=(+mx)))return false;
+  var oe=oeRatio(f),o=0;f.forEach(function(x){if(x%2)o++});var bs=bsRatio(f);
+  var oes=segVal('oeSeg'),bss=segVal('bsSeg');
+  if(oes==='allO'&&!CK('oe',o===f.length))return false;
+  if(oes==='allE'&&!CK('oe',o===0))return false;
+  if(oes!=='any'&&oes!=='allO'&&oes!=='allE'&&!CK('oe',oes===oe))return false;
+  if(bss!=='any'&&!CK('bs',bss===bs))return false;
+  if(strict&&document.getElementById('oddEven').checked&&!CK('balance',oe!=='1:4'&&oe!=='4:1'&&bs!=='1:4'&&bs!=='4:1'))return false;
+  var br=backRange();if(b.some(function(x){return br.indexOf(x)<0})){CK('bRange',false);return false}
+  var sb=singleBackDan();if(sb&&b.indexOf(sb)<0){CK('bDan',false);return false}
+  if(document.getElementById('applyBack').checked&&draw){
+    var br=b.filter(function(x){return draw.b.indexOf(x)>=0}).length;
+    var ba=adjCnt(b,draw.b);
+    if(rs>0&&!CK('bRep',Math.min(rs,2)===br))return false;
+    if(as>0&&!CK('bAdj',Math.min(as,2)===ba))return false;
+    if(form!=='auto'&&!formOK(form,b)){if(!CK('bForm',false))return false;}
+  }
+  window._lastCK=CK;window._lastRelax=RELAX;return true;
+}
+
+function candFront(){
+  var a=+document.getElementById('r1a').value,b=+document.getElementById('r1b').value;
+  var zs=zoneSel(),out=[];
+  for(var n=a;n<=b;n++){
+    if(killF[n])continue;
+    if(zs&&!zs[zoneIndex(n)])continue;   // 未勾选的区段直接不参与选号
+    out.push(n);
+  }
+  return out;
+}
+var backOn={},danB1={};
+function backRange(){var o=[];B.forEach(function(n){if(backOn[n])o.push(n)});return o}
+function singleBackDan(){var k=Object.keys(danB1);return k.length?+k[0]:0}
+function candBack(){return backRange().filter(function(n){return !killB[n]})}
+function danBkLen(){return Object.keys(danB1).length}
+function cntBk(){var e=document.getElementById('backN');return Math.max(1,Math.min(12,+e.value||2))}
+B.forEach(function(n){backOn[n]=1});
+function renderBackSel(){
+  var el=document.getElementById('backRangeChips');
+  el.innerHTML=B.map(function(n){return '<div class="chip bl'+(backOn[n]?' on':'')+(danB1[n]?' dan':'')+'" data-n="'+n+'">'+pad(n)+'</div>'}).join('');
+  el.onclick=function(e){var c=e.target.closest('.chip');if(!c)return;var n=+c.dataset.n;
+    if(backOn[n]&&backRange().length<=1){return}   // 至少保留 2 个，已剩 2 个时不再理会点击
+    backOn[n]=!backOn[n];if(!backOn[n])delete danB1[n];renderBackSel();};
+}
+renderBackSel();
+
+/* ================= 生成 ================= */
+function shuffle(a){for(var i=a.length-1;i;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var FORM_NM={left:'左超',right:'右超',inner:'内包',outer:'外包'};
+function infeasible(pool,kk){
+  var BK=snapshot(),m=[];
+  if(!draw)return m;
+  RELAX.forEach(function(r){var e=document.getElementById(r.id);
+    if(r.chk!==undefined)e.checked=false;
+    else{var zb=e.querySelector('button[data-v="any"]')||e.querySelector('button[data-v="0"]');if(zb&&!zb.classList.contains('on'))zb.click();}});
+  var L=draw.f[0],H=draw.f[4];
+  var form=segVal('formSeg'),rs=segVal('repSeg'),ts=segVal('tailSeg'),cs=segVals('connSeg'),oes=segVal('oeSeg');
+  var smn=document.getElementById('sumMin').value,smx=document.getElementById('sumMax').value;
+  document.getElementById('sumMin').value='';document.getElementById('sumMax').value='';
+  function oneFormOK(fm){for(var i=0;i<pool.length;i++){var g=[pool[i]];
+    if(fm==='left'&&!(g[0]<L))continue;if(fm==='inner'&&!(g[0]>=L))continue;
+    if(fm==='right'&&g[0]>=L)continue;if(fm==='outer'&&g[0]>=L)continue;return true}return false}
+  if(pool.length<kk)m.push('可选号码只剩 '+pool.length+' 个，选不满 '+kk+' 个');
+  else if(form!=='auto'&&!oneFormOK(form))m.push(FORM_NM[form]+'要求龙头'+({left:'小于',inner:'不小于',right:'不小于',outer:'小于'}[form])+L+'，可选范围内没有这样的号码');
+  if(rs!=='any'&&+rs>0){var rp=0;pool.forEach(function(x){if(draw.f.indexOf(x)>=0)rp++});
+    if(rp<+rs)m.push('范围内与上期的重号只有 '+rp+' 个，少于要求的 '+rs+' 个');}
+  if(ts!=='any'&&+ts>0){var t={};pool.forEach(function(x){t[x%10]=(t[x%10]||0)+1});
+    var g2=0;for(var q in t)if(t[q]>1)g2++;
+    if(g2<+ts)m.push('范围内能凑成同尾的尾数只有 '+g2+' 组，少于要求的 '+ts+' 组');}
+  if((cs.indexOf('2')>=0||cs.indexOf('3')>=0)&&connMax(pool)<2)m.push('范围内没有相邻的两个号，组不出连号');
+  if((smn!==''&&(+smn)>0)||(smx!==''&&(+smx)>0)){
+    var loS=pool.slice(0,kk).reduce(function(a,x){return a+x},0),hiS=pool.slice(-kk).reduce(function(a,x){return a+x},0);
+    if((smn!==''&&(+smn)>hiS)||(smx!==''&&(+smx)<loS))
+      m.push('该范围内 '+kk+' 码和值只在 '+loS+'~'+hiS+' 之间，与和值要求冲突');}
+  var oAll=0;pool.forEach(function(x){if(x%2)oAll++});
+  if(oes!=='any'&&oes!=='allO'&&oes!=='allE'){var pp=oes.split(':');if(kk-(pool.length-oAll)>+pp[0]||Math.min(kk,oAll)<+pp[0])
+    m.push('范围内奇数只有 '+oAll+' 个，凑不出 '+pp[0]+'奇'+pp[1]+'偶');}
+  else if(oes==='allO'&&oAll<kk)m.push('范围内奇数只有 '+oAll+' 个，凑不出 '+kk+' 个全奇');
+  else if(oes==='allE'&&pool.length-oAll<kk)m.push('范围内偶数只有 '+(pool.length-oAll)+' 个，凑不出 '+kk+' 个全偶');
+  var bAll=0;pool.forEach(function(x){if(x>=18)bAll++});
+  var bss=segVal('bsSeg');
+  if(bss!=='any'){var q2=bss.split(':');if(kk-(pool.length-bAll)>+q2[0]||Math.min(kk,bAll)<+q2[0])
+    m.push('范围内大号(18~35)只有 '+bAll+' 个，凑不出 '+q2[0]+'大'+q2[1]+'小');}
+  document.getElementById('sumMin').value=smn;document.getElementById('sumMax').value=smx;
+  restore(BK);return m;
+}
+function noSol(m){showErr('⚠️ 当前条件下无解，没有生成号码：<br><span style="color:#6b7280">'+m.slice(0,4).join(' ／ ')+'</span><br><span style="color:#6b7280">请放宽条件、扩大范围或减少杀号后再试。</span>');
+  document.getElementById('resCard').style.display='none'}
+function diagnose(dan){
+  var L=draw.f[0],H=draw.f[4],lo=+document.getElementById('r1a').value,hi=+document.getElementById('r1b').value;
+  var pool=[];for(var n=lo;n<=hi;n++)if(!killF[n])pool.push(n);
+  var form=segVal('formSeg'),rs=+segVal('repSeg'),ts=+segVal('tailSeg'),cs=segVals('connSeg'),k=entrySize(mode);
+  var m=[],P=function(x){return String(x).padStart(2,'0')};
+  function someOK(f){for(var i=0;i<pool.length;i++)if(formOK(f,[pool[i]]))return true;return false}
+  var NM={left:'左超',right:'右超',inner:'内包',outer:'外包'};
+  if(form!=='auto'&&!someOK(form)){
+    var why={left:'范围内没有同时满足“＜'+P(L)+'”和“≤'+P(H)+'”的号码',
+      right:'范围内没有同时满足“≥'+P(L)+'”和“＞'+P(H)+'”的号码',
+      inner:'范围内没有落在 '+P(L)+'~'+P(H)+' 之间的号码',
+      outer:'范围内所有号码都落在上期 '+P(L)+'~'+P(H)+' 之间，选不出区间外的号'}[form];
+    m.push('「'+NM[form]+'」无法满足：'+why+'（检查范围、杀号、后区胆码）');}
+  if(k>=5&&form==='outer'&&(pool[0]>=L||pool[pool.length-1]<=H))
+    m.push('外包要求至少 1 个号小于 '+P(L)+'、至少 1 个号大于 '+P(H)+'，当前范围内选不齐');
+  if(rs>0){var rp=0;pool.forEach(function(x){if(draw.f.indexOf(x)>=0)rp++});
+    if(rp<rs)m.push('范围内与上期的重号只有 '+rp+' 个，少于要求的 '+rs+' 个');}
+  if(ts>0){var t={};pool.forEach(function(x){t[x%10]=(t[x%10]||0)+1});
+    var g=0;for(var q in t)if(t[q]>1)g++;
+    if(g<ts)m.push('范围内能凑成同尾的尾数只有 '+g+' 组，少于要求的 '+ts+' 组');}
+  if((cs.indexOf('2')>=0||cs.indexOf('3')>=0)&&connMax(pool)<2)m.push('范围内没有相邻的两个号，组不出连号');
+  if(cs.indexOf('_c')>=0&&pool.length>1&&connMax(pool)===pool.length&&pool[pool.length-1]-pool[0]===pool.length-1&&pool.length>k+1)
+    m.push('范围内 '+pool.length+' 个号全部连续，选 '+k+' 个几乎不可能“无连号”');
+  var mn=document.getElementById('sumMin').value,mx=document.getElementById('sumMax').value;
+  var loS=pool.slice(0,k).reduce(function(a,x){return a+x},0),hiS=pool.slice(-k).reduce(function(a,x){return a+x},0);
+  if((mn!==''&&(+mn)>hiS)||(mx!==''&&(+mx)<loS))
+    m.push('和值要求和 '+((mn!==''?mn+' 以上':'')+(mn!==''&&mx!==''?' 且 ':'')+(mx!==''?mx+' 以下':''))+
+      '，但该范围内 '+k+' 码的和值只在 '+loS+'~'+hiS+' 之间');
+  var oAll=0;pool.forEach(function(x){if(x%2)oAll++});
+  var oes=segVal('oeSeg');
+  if(oes!=='any'&&oes!=='allO'&&oes!=='allE'){var p=oes.split(':');if(k-(pool.length-oAll)>+p[0]||Math.min(k,oAll)<+p[0])
+    m.push('范围内奇数只有 '+oAll+' 个，凑不出 '+p[0]+'奇'+p[1]+'偶');}
+  else if(oes==='allO'&&oAll<k)m.push('范围内奇数只有 '+oAll+' 个，凑不出 '+k+' 个全奇');
+  else if(oes==='allE'&&pool.length-oAll<k)m.push('范围内偶数只有 '+(pool.length-oAll)+' 个，凑不出 '+k+' 个全偶');
+  var bAll=0;pool.forEach(function(x){if(x>=18)bAll++});
+  var bss=segVal('bsSeg');
+  if(bss!=='any'){var q2=bss.split(':');if(k-(pool.length-bAll)>+q2[0]||Math.min(k,bAll)<+q2[0])
+    m.push('范围内大号(18~35)只有 '+bAll+' 个，凑不出 '+q2[0]+'大'+q2[1]+'小');}
+  return m;
+}
+function showErr(m){var e=document.getElementById('errBox');
+  var dg=draw?diagnose([]):[];
+  e.innerHTML=(m||'')+(dg.length?'<br><b>可能的原因：</b><br>· '+dg.join('<br>· '):'')+
+    (m||dg.length?'<br><span style="color:#6b7280">可放宽条件、扩大范围，或改用“手选组合”人工挑号。</span>':'');
+  e.style.display=(m||dg.length)?'block':'none';
+}
+/* 按“次要→主要”顺序自动放宽，保证尽量出号 */
+var RELAX=[
+  {id:'oeSeg',  t:'奇偶比'},
+  {id:'bsSeg',  t:'大小比'},
+  {id:'oddEven',t:'奇偶/大小均衡',chk:false},
+  {id:'tailSeg',t:'同尾号'},
+  {id:'adjSeg',t:'相邻号'},
+  {id:'zoneSeg',t:'区段选择'},{id:'connSeg',t:'连号'},
+  {id:'repSeg',t:'重号'},
+  {id:'formSeg',t:'区间形态'},
+  {id:'applyBack',t:'后区同步条件',chk:false}
+];
+var relaxedTips=[];
+function snapshot(){var o={};RELAX.forEach(function(r){var e=document.getElementById(r.id);o[r.id]=r.chk!==undefined?e.checked:(e.querySelector('button.on')||{dataset:{v:'auto'}}).dataset.v});return o}
+function setSeg(id,v){var e=document.getElementById(id),b=e.querySelector('[data-v="'+v+'"]');
+  if(b){if(!b.classList.contains('on'))b.click();return}
+  var off=e.querySelector('button:not([data-v="any"]):not([data-v="0"]):not([data-v="auto"])');
+  if(off){if(e.dataset.multi==='1')off.classList.remove('on');off.click();}
+  b=e.querySelector('[data-v="'+v+'"]');if(b&&!b.classList.contains('on'))b.click();}
+function restore(o){RELAX.forEach(function(r){var e=document.getElementById(r.id),v=o[r.id];
+  if(r.chk!==undefined)e.checked=v;else setSeg(r.id,v);});}
+function drawBack(n){var a=[];var pool=candBack().filter(function(x){return !danB1[x]});pool=shuffle(pool.slice());for(var i=0;i<n&&i<pool.length;i++)a.push(pool[i]);return a}
+function makeBack(backPool,backNeed,danBk){
+  danBk=danBk||[];var bp=shuffle(backPool.slice()).slice(0,Math.max(0,backNeed-danBk.length)).concat(danBk);
+  return bp.sort(function(x,y){return x-y});
+}
+function RESTORE(L2){
+  if(!L2)return;
+  RELAX.slice(L2).forEach(function(r){var e=document.getElementById(r.id);
+    if(r.chk!==undefined)e.checked=false;
+    else{var zb=e.querySelector('button[data-v="any"]')||e.querySelector('button[data-v="0"]');if(zb&&!zb.classList.contains('on'))zb.click();}});
+}
+/* ===== 胆码统一渲染：前区 1-35 任选 1-4 个 / 后区 1-12 任选 1-2 个，均可再点取消 ===== */
+var danF={},DANF=[];
+function renderDan(elId,state,arr,max,tipId,name,mark,guard){
+  var el=document.getElementById(elId);
+  if(el){
+    el.innerHTML=arr.map(function(n){
+      var dead=guard&&!guard(n);
+      return '<div class="chip '+(mark||'')+(state[n]?' on':'')+(dead?' dis':'')+'" data-n="'+n+'">'+pad(n)+(state[n]?'★':'')+'</div>';
+    }).join('');
+    el.onclick=function(e){
+      var c=e.target.closest?e.target.closest('.chip'):null;
+      if(!c||!el.contains(c)||c.classList.contains('dis'))return;
+      var n=+c.dataset.n;
+      if(state[n]){delete state[n];}
+      else{
+        if(Object.keys(state).length>=max){showErr(name+'最多 '+max+' 个，请先取消一个再选择');return;}
+        state[n]=1;
+      }
+      renderAll();
+    };
+  }
+  var t=document.getElementById(tipId);
+  if(t){
+    var a=Object.keys(state).map(Number).sort(function(x,y){return x-y});
+    t.innerHTML=a.length
+      ? '已选 '+a.length+' 个：'+a.map(pad).join('、')+' ★（每组'+name+'必含；再点一次取消）'
+      : '点选号码设为'+name+'（可以不选）；再点一次取消，点别的号直接更换。';
+  }
+}
+function renderAll(){renderBackSel();renderDan('danFChips',danF,F,4,'danFTip','前区胆码','',function(n){return !killF[n]});renderDan('danBChips',danB1,B,2,'danBTip','后区胆码','bl',function(n){return !!backOn[n]});}
+renderAll();
+function fdanList(){return Object.keys(danF).map(Number).sort(function(x,y){return x-y})}
+window._fdanList=fdanList;
+
+function tryGenerate(pool,need,backPool,backNeed){
+  var single=mode==='single',res=[];res._s={};
+  if(single){
+    var _want=Math.max(1,+document.getElementById('grpN').value||1);
+    var full=pool.concat(window._dan);
+    var maxN=comb(full.length,5)*comb(backPool.length,Math.max(0,backNeed));
+    var guard=0;
+    while(res.length<_want&&guard<_want*4000&&maxN>0){
+      guard++;
+      var pick=shuffle(pool.slice()).slice(0,need-window._dan.length).concat(window._dan).sort(function(x,y){return x-y});
+      var bp=makeBack(backPool,backNeed,window._danBk);
+      var kk=pick.join()+'/'+bp.join();
+      if(res._s[kk])continue;
+      var okL=-1;
+      for(var L2=0;L2<RELAX.length;L2++){RESTORE(L2);if(condOK(pick,bp,true)){okL=L2;break}}
+      if(okL<0)continue;
+      if(okL)window._rel=Math.max(window._rel||0,okL);
+      res._s[kk]=1;res.push({f:pick,b:bp});
+    }
+    res._tries=guard;
+    return res;
+  }
+
+  if(need===0)return [];
+  var total=comb(pool.length,need)*comb(backPool.length,backNeed);
+  if(total>20000){
+    var seen={},tries=0;
+    while(tries<3000&&res.length<Math.max(1,+document.getElementById('grpN').value||1)){tries++;
+      var s=shuffle(pool.slice()).slice(0,need).concat(window._dan).sort(function(x,y){return x-y});
+        var bb=makeBack(backPool,backNeed,window._danBk);
+      var key=s.concat(window._dan).sort(function(x,y){return x-y}).join()+'/'+bb.join();
+      if(!seen[key]&&condOK(s,bb,true)){seen[key]=1;res.push({f:s,b:bb})}
+    }
+    res._sampled=total;res._tries=tries;return res;
+  }
+  var all=[];
+  combPick(pool,need).forEach(function(s){combPick(backPool,backNeed).forEach(function(b){
+    all.push({f:s.concat(window._dan).sort(function(x,y){return x-y}),b:b.concat(window._danBk).sort(function(x,y){return x-y})})})});
+  return all.filter(function(o){return condOK(o.f,o.b,true)});
+}
+function generate(){
+  showErr('');
+  if(rangeInvalid())return;
+  if(!draw){alert('请先联网获取或手动录入上期开奖号（重号/相邻号/区间形态需要它）');return}
+  var frontLo=+document.getElementById('r1a').value,frontHi=+document.getElementById('r1b').value;
+  window._dan=fdanList();DANF=window._dan.slice();
+  var dan=window._dan,danBk=Object.keys(danB1).map(Number);
+  if(dan.length&&dan.some(function(n){return n<frontLo||n>frontHi})){fail('前区胆码 '+dan.filter(function(n){return n<frontLo||n>frontHi}).map(pad).join('、')+' 不在前区范围 '+pad(frontLo)+'-'+pad(frontHi)+' 内，请调整范围或取消该胆码');return}
+  var res=[],note='',modeName='';
+  function fail(m){showErr(m);document.getElementById('resCard').style.display='none'}
+  var bEl=document.getElementById('backN');
+  var backAll=Math.max(2,Math.min(12,+bEl.value||2));
+  var backK=Math.max(2,Math.min(backAll,candBack().length));
+  if(backAll>candBack().length){fail('后区码数（'+backAll+'）超过后区可选范围，已自动降到 '+backK+' 个，请重新生成');return}
+  if(danBk.length>backK&&mode==='single'){fail('后区胆码（'+danBk.length+' 个）超过单式后区码数（2 个）');return}
+
+  if(mode==='single'){
+    modeName='单式';
+    var pool=candFront().filter(function(n){return dan.indexOf(n)<0;});
+    var backNeed=(mode==='multi'?cntBk():2)-danBk.length;
+    if(dan.length>=5){fail('单式只有 5 个前区号，前区胆码最多选 4 个，请先取消一个');return}
+    if(pool.length<5-dan.length){fail('去掉前区杀号后只剩 '+pool.length+' 个前区号，凑不够 5 个');return}
+    var backPool=candBack().filter(function(n){return !danB[n]});
+    if(backPool.length<backNeed){fail('去掉后区胆码/后区杀号后，后区可选号不足 '+cntBk()+' 个（还缺 '+backNeed+' 个）');return}
+    var settings=snapshot(),list=[],tip='';
+    var wantG=Math.max(1,+document.getElementById('grpN').value||1);
+    window._rel=0;
+    list=tryGenerate(pool,5,backPool,backNeed);
+    restore(settings);
+        console.log('[单式] 得到',list.length,'注/想要',wantG,'尝试',list._tries,'放宽档',window._rel);
+    res=shuffle(list.slice()).slice(0,wantG);
+    note=list.length+' 注单式（每组前区 5 个 + 后区 '+backK+' 个）'+(list.length<wantG?'（满足条件的不同组合只有 '+list.length+' 注，已全部列出）':'')+(window._rel?'<br><span style="color:#b26a00">⚠️ '+tip+'</span>':'');
+    }else if(mode==='multi'){
+    var k=cntVal();modeName=k+'码复式（前'+k+'后'+backK+'）';
+    var pool=candFront().filter(function(n){return dan.indexOf(n)<0;});
+    var need=k-dan.length,backNeed=(mode==='multi'?cntBk():2)-danBk.length;
+    if(need<0){fail('前区胆码（'+dan.length+' 个）超过复式码数（'+k+'），请减少胆码或加大码数');return}
+    if(pool.length<need){fail('去掉前区胆码/杀号后前区只剩 '+pool.length+' 个号，选不满 '+k+' 码');return}
+    var backPool=candBack().filter(function(n){return !danBk[n]});
+    if(backPool.length<backNeed){fail('去掉后区胆码/后区杀号后，后区可选号不足 '+(mode==='multi'?cntBk():2)+' 个（胆码已固定 '+danBk.length+' 个）');return}
+    var settings=snapshot(),list=[],tip='',sampled=0;
+    var _m=infeasible(pool,need);if(_m.length){restore(settings);noSol(_m);return}
+    for(var L=0;L<RELAX.length;L++){
+      restore(settings);
+      if(L)RELAX.slice(L).forEach(function(r){var e=document.getElementById(r.id);
+        if(r.chk!==undefined)e.checked=false;else{var zb=e.querySelector('button[data-v="any"]')||e.querySelector('button[data-v="0"]');if(zb&&!zb.classList.contains('on'))zb.click();}});
+      list=tryGenerate(pool,need,backPool,backNeed);
+      if(list.length){tip=L?'无法同时满足全部条件，已自动忽略：'+RELAX.slice(L).map(function(x){return x.t}).join('、'):'';break}
+    }
+    if(!list.length){var _w=window._why||[];fail("⚠️ 即使逐项放宽条件仍无解，"+"请检查范围与前区范围、前区胆码、前区杀号、后区胆码、后区杀号的搭配。"+(_w.length?("<br><span style='color:#6b7280'>诊断："+_w.slice(0,4).join(" ／ ")+"</span>"):""));window._why=[];return}
+    sampled=list._sampled||0;var tries=list._tries||0;
+    var wantG2=Math.max(1,+document.getElementById('grpN').value||1);
+    res=shuffle(list.slice()).slice(0,wantG2);
+    note=res.length+' 组方案；'+modeName+'（前区 '+k+' 码 + 后区 '+backK+' 码）'+(sampled?'组合共 '+sampled.toLocaleString()+' 种，已抽样筛选：':'符合条件 '+list.length+' 注')+
+      (res.length<wantG2?'<br><span style="color:#b26a00">⚠️ 你要 '+wantG2+' 组，满足条件的方案只有 '+res.length+' 组，已全部列出</span>':'')+
+      (tries>=3000?'<br><span style="color:#b26a00">⚠️ 已尝试 3000 次仍未命中，请放宽范围或条件</span>':'')+
+      (tip?'<br><span style="color:#b26a00">⚠️ '+tip+'</span>':'');
+  }else{
+    modeName='手选组合';
+    var pf=Object.keys(pickF).map(Number),pb=Object.keys(pickB).map(Number);
+    if(pf.length<5||pb.length<2){fail('手选号码不足：前区至少 5 个、后区至少 2 个');return}
+    var fs=pf.length===5?[pf]:combPick(pf,5),bs=pb.length===2?[pb]:combPick(pb,2);
+    var al=[];fs.forEach(function(s){bs.forEach(function(b){al.push({f:s,b:b})})});
+    var pp=al.filter(function(o){return condOK(o.f,o.b,true)});
+    if(!pp.length){fail('⚠️ 手选号码的 '+al.length.toLocaleString()+' 种组合均不满足条件');return}
+    res=pp;note=pp.length+' 组';
+  }
+  if(!res.length){document.getElementById('resBody').innerHTML='';document.getElementById('resCard').style.display='none';return}
+  window._lastRes=res;
+  document.getElementById('resTitle').textContent='🎯 '+modeName+'结果';
+  document.getElementById('resSub').innerHTML=note;
+  var h='<div class="stat"><div>对比期号 <b>'+draw.num+'</b></div><div>前区 <b>'+draw.f.map(pad).join(' ')+'</b></div><div>后区 <b>'+draw.b.map(pad).join(' ')+'</b></div></div>';
+  h+='<table class="tb"><tr><th style="width:34px">#</th><th>前区号码'+(res[0].f.length>5?'（'+res[0].f.length+'码）':'')+'</th><th style="width:60px">后区</th><th style="width:74px">形态</th></tr>';
+  res.forEach(function(o,i){
+    var r=o.f.filter(function(x){return draw.f.indexOf(x)>=0}).length;
+    h+='<tr><td>'+(i+1)+'</td><td class="n">'+o.f.map(function(x){return '<span class="b" style="width:26px;height:26px;font-size:12px;'+(draw.f.indexOf(x)>=0?'background:#f57c00':'')+'">'+pad(x)+'</span>'}).join('')+'</td>'+
+       '<td class="n">'+function(){var out=[],dn=Object.keys(danB1).map(Number).sort(function(a,b){return a-b});
+        dn.forEach(function(v){out.push('<span class="b bl" title="胆码" style="width:26px;height:26px;font-size:12px;border:2px solid #e65100;'+(draw.b.indexOf(v)>=0?'background:#0277bd':'')+'">'+pad(v)+'</span>')});
+        o.b.forEach(function(x){if(danB1[x])return;out.push('<span class="b bl" style="width:26px;height:26px;font-size:12px;'+(draw.b.indexOf(x)>=0?'background:#0277bd':'')+'">'+pad(x)+'</span>')});
+        while(out.length<backK)out.push('<span class="b bl" style="width:26px;height:26px;font-size:12px;opacity:.35">·</span>');
+        return out.join('')}()+'</td>'+
+       '<td class="mini">重'+r+' 连'+connMax(o.f)+'<br>尾'+tailGroups(o.f)+'组 和'+o.f.reduce(function(a,b){return a+b},0)+'</td></tr>';
+  });
+  var per=comb(res[0].f.length,5)*comb(res[0].b.length,2);var cnt=per*res.length;
+  h+='</table><div class="tip">橙色前区球＝与上期重号，深蓝后区球＝与上期重号。按 2 元/注计：每方案 '+per.toLocaleString()+' 注，共 '+res.length+' 组方案、<b>'+cnt.toLocaleString()+' 注，'+(cnt*2).toLocaleString()+' 元</b>；每组可打一张票，注数按该组前区 '+res[0].f.length+' 码、后区 '+res[0].b.length+' 码计算，奖金按单注计算。</div>';
+  document.getElementById('resBody').innerHTML=h;
+  document.getElementById('resCard').style.display='block';
+  document.getElementById('resCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function exportTxt(){
+  if(!window._lastRes||!window._lastRes.length){alert('请先生成号码');return}
+  var t=document.getElementById('resTitle').textContent+'（对比 '+draw.num+' 期）\n';
+  window._lastRes.forEach(function(o,i){var r=o.f.filter(function(x){return draw.f.indexOf(x)>=0}).length;t+=(i+1)+'. '+o.f.map(pad).join(' ')+' + '+o.b.map(pad).join(' ')+'   （重'+r+' 连'+connMax(o.f)+' 尾'+tailGroups(o.f)+'组 和'+o.f.reduce(function(a,b){return a+b},0)+'）\n'});
+  var blob=new Blob([t],{type:'text/plain'});
+  saveBlob([t],'text/plain',periodName()+'.txt');
+}
+function periodName(){return draw.num+'期生成号码'}
+function exportXls(){
+  if(!window._lastRes||!window._lastRes.length){alert('请先生成号码');return}
+  var per=comb(window._lastRes[0].f.length,5)*comb(window._lastRes[0].b.length,2);
+  var rows='';
+  window._lastRes.forEach(function(o,i){
+    var r=o.f.filter(function(x){return draw.f.indexOf(x)>=0}).length;
+    rows+='<Row><Cell><Data ss:Type="Number">'+(i+1)+'</Data></Cell>'+
+      o.f.map(function(x){return '<Cell><Data ss:Type="Number">'+x+'</Data></Cell>'}).join('')+
+      '<Cell><Data ss:Type="String">+</Data></Cell>'+
+      o.b.map(function(x){return '<Cell><Data ss:Type="Number">'+x+'</Data></Cell>'}).join('')+
+      '<Cell><Data ss:Type="Number">'+r+'</Data></Cell><Cell><Data ss:Type="Number">'+connMax(o.f)+'</Data></Cell>'+
+      '<Cell><Data ss:Type="Number">'+tailGroups(o.f)+'</Data></Cell><Cell><Data ss:Type="Number">'+o.f.reduce(function(a,b){return a+b},0)+'</Data></Cell>'+
+      '<Cell><Data ss:Type="Number">'+(per*2)+'</Data></Cell></Row>';
+  });
+  var xml='<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n'+
+   '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'+
+   '<Worksheet ss:Name="'+periodName()+'"><Table>'+
+   '<Row><Cell><Data ss:Type="String">'+periodName()+'（对比上期 '+draw.num+'：'+draw.f.join(' ')+' + '+draw.b.join(' ')+'）</Data></Cell></Row>'+
+   '<Row><Cell><Data ss:Type="String">序号</Data></Cell><Cell><Data ss:Type="String">前区1</Data></Cell><Cell><Data ss:Type="String">前区2</Data></Cell><Cell><Data ss:Type="String">前区3</Data></Cell><Cell><Data ss:Type="String">前区4</Data></Cell><Cell><Data ss:Type="String">前区5</Data></Cell><Cell><Data ss:Type="String"></Data></Cell><Cell><Data ss:Type="String">后区1</Data></Cell><Cell><Data ss:Type="String">后区2</Data></Cell><Cell><Data ss:Type="String">重号</Data></Cell><Cell><Data ss:Type="String">最长连</Data></Cell><Cell><Data ss:Type="String">同尾组</Data></Cell><Cell><Data ss:Type="String">和值</Data></Cell><Cell><Data ss:Type="String">金额(元)</Data></Cell></Row>'+
+   rows+'</Table></Worksheet></Workbook>';
+  var blob=new Blob(['\ufeff'+xml],{type:'application/vnd.ms-excel;charset=utf-8'});
+  saveBlob(['\ufeff'+xml],'application/vnd.ms-excel',periodName()+'.xls');
+}
+function docEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function exportDoc(){
+  if(!window._lastRes||!window._lastRes.length){alert('请先生成号码');return}
+  var per=comb(window._lastRes[0].f.length,5)*comb(window._lastRes[0].b.length,2);
+  var rows='';
+  window._lastRes.forEach(function(o,i){
+    var r=o.f.filter(function(x){return draw.f.indexOf(x)>=0}).length;
+    rows+='<w:tr>'+[i+1,o.f.map(pad).join('  '),o.b.map(pad).join('  '),'重'+r+' 连'+connMax(o.f)+' 尾'+tailGroups(o.f)+'组 和'+o.f.reduce(function(a,b){return a+b},0)+'  '+per+'注/'+(per*2)+'元'].map(function(v){return '<w:tc><w:p><w:r><w:t>'+docEsc(v)+'</w:t></w:r></w:p></w:tc>'}).join('')+'</w:tr>';
+  });
+  var xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+
+   '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="36"/></w:rPr><w:t>'+docEsc(periodName())+'</w:t></w:r></w:p>'+
+   '<w:p><w:r><w:t>上期 '+docEsc(draw.num)+' 期开奖：'+draw.f.map(pad).join(' ')+' + '+draw.b.map(pad).join(' ')+'；共 '+window._lastRes.length+' 组方案，按 2 元/注计。仅供参考，请理性购彩。</w:t></w:r></w:p>'+
+   '<w:tbl><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="4" w:color="999999"/><w:left w:val="single" w:sz="4" w:color="999999"/><w:bottom w:val="single" w:sz="4" w:color="999999"/><w:right w:val="single" w:sz="4" w:color="999999"/><w:insideH w:val="single" w:sz="4" w:color="cccccc"/><w:insideV w:val="single" w:sz="4" w:color="cccccc"/></w:tblBorders></w:tblPr>'+
+   '<w:tr>'+['序号','前区','后区','形态 / 金额'].map(function(v){return '<w:tc><w:p><w:r><w:b/><w:t>'+v+'</w:t></w:r></w:p></w:tc>'}).join('')+'</w:tr>'+rows+'</w:tbl>'+
+   '</w:body></w:document>';
+  var ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
+  var rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+  saveBlob([ct,rels,xml],'application/octet-stream',periodName()+'.doc');
+}
+function b64(blob){var b=new FileReaderSync();return b.readAsDataURL(blob).split(',')[1]}
+function saveBlob(parts,type,name){
+  var blob=new Blob(parts,{type:type});
+  if(navigator.msSaveBlob){navigator.msSaveBlob(blob,name);return}
+  var url='';
+  try{url=URL.createObjectURL(blob)}catch(e){url=''}
+  var a=document.createElement('a');a.href=url||('data:'+type+';base64,'+b64(blob));a.download=name;a.style.display='none';document.body.appendChild(a);
+  var done=function(){if(url)URL.revokeObjectURL(url);a.remove()};
+  a.click();setTimeout(done,2000);
+}
+var _h=loadHist();
+if(_h&&_h.list&&_h.list.length){histList=_h.list;histMode=_h.mode||'net';ref=histList[0];}
+else{histList=OFFLINE.slice();histMode='offline';ref=OFFLINE[0];}
+draw=ref;
+renderDraw();          /* 先用本地缓存/内置数据渲染，断网也能直接生成 */
+fetchLatest(false);    /* 联网成功则自动覆盖为最新 30 期 */
+</script>
+</body>
+</html>

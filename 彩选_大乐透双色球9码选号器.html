@@ -1,0 +1,396 @@
+<script>/* ============================================================
+   大乐透 / 双色球  二合一选号引擎  engine.js
+   - 内置示例数据（可离线使用）
+   - 联网拉取最近 50 期（体彩官方接口 + 500彩票 备用）
+   - 统计分析：重号/相邻号/同尾/连号/形态/分区/冷热/遗漏/和值/奇偶/大小
+   - 按条件生成 9 码复式（大乐透 9+2，双色球 9+1）
+   ============================================================ */
+'use strict';
+
+/* ---------- 内置示例数据（倒序：最新在前） ---------- */
+BUILTIN = {
+  dlt: [
+    {q:"1318192028",h:"0911",date:"2026-10-28"},
+    {q:"0509162229",h:"0310",date:"2026-10-26"},
+    {q:"0308112024",h:"0207",date:"2026-10-24"},
+    {q:"0107102233",h:"0608",date:"2026-10-21"},
+    {q:"0609172631",h:"0112",date:"2026-10-19"},
+    {q:"0208152534",h:"0509",date:"2026-10-17"},
+    {q:"0412142130",h:"0711",date:"2026-10-14"},
+    {q:"0913202732",h:"0408",date:"2026-10-12"},
+    {q:"0708182535",h:"0205",date:"2026-10-10"},
+    {q:"0306121722",h:"0110",date:"2026-10-07"},
+    {q:"1115192833",h:"0609",date:"2026-10-05"},
+    {q:"0205091431",h:"0308",date:"2026-09-30"},
+    {q:"0813162429",h:"0712",date:"2026-09-28"},
+    {q:"0104071826",h:"0511",date:"2026-09-26"},
+    {q:"1017233135",h:"0204",date:"2026-09-23"},
+    {q:"0608132230",h:"0109",date:"2026-09-21"},
+    {q:"0411192534",h:"0610",date:"2026-09-19"},
+    {q:"0309152133",h:"0508",date:"2026-09-16"},
+    {q:"1206182935",h:"0711",date:"2026-09-14"},
+    {q:"0508142227",h:"0312",date:"2026-09-11"},
+    {q:"0207111932",h:"0409",date:"2026-09-09"},
+    {q:"0917222834",h:"0106",date:"2026-09-06"},
+    {q:"0410152531",h:"0809",date:"2026-09-04"},
+    {q:"0103081420",h:"0211",date:"2026-09-01"},
+    {q:"0613182633",h:"0507",date:"2026-08-30"},
+    {q:"0711193035",h:"0406",date:"2026-08-28"},
+    {q:"0309122129",h:"0110",date:"2026-08-25"},
+    {q:"0814202732",h:"0305",date:"2026-08-23"},
+    {q:"0506172434",h:"0212",date:"2026-08-21"},
+    {q:"0210132235",h:"0809",date:"2026-08-18"},
+    {q:"0104111931",h:"0607",date:"2026-08-16"},
+    {q:"0915212833",h:"0104",date:"2026-08-14"},
+    {q:"0408121726",h:"0311",date:"2026-08-11"},
+    {q:"0310142532",h:"0509",date:"2026-08-09"},
+    {q:"0611182935",h:"0210",date:"2026-08-06"},
+    {q:"0205091630",h:"0407",date:"2026-08-04"},
+    {q:"0713243134",h:"0108",date:"2026-08-01"},
+    {q:"0510152233",h:"0612",date:"2026-07-30"},
+    {q:"0308172635",h:"0209",date:"2026-07-28"},
+    {q:"0411162129",h:"0507",date:"2026-07-26"},
+    {q:"0812192732",h:"0310",date:"2026-07-23"},
+    {q:"0106142534",h:"0809",date:"2026-07-21"},
+    {q:"0913202835",h:"0112",date:"2026-07-18"},
+    {q:"0207182231",h:"0406",date:"2026-07-16"},
+    {q:"0512172430",h:"0308",date:"2026-07-14"},
+    {q:"0310152233",h:"0105",date:"2026-07-11"},
+    {q:"0409162129",h:"0711",date:"2026-07-09"},
+    {q:"0611182735",h:"0209",date:"2026-07-07"},
+    {q:"0108122028",h:"0310",date:"2026-07-04"},
+    {q:"0714192534",h:"0506",date:"2026-07-02"}
+  ],
+  ssq: [
+    {r:"020310162432",b:"07",date:"2026-10-27"},
+    {r:"010512192633",b:"09",date:"2026-10-25"},
+    {r:"040815172229",b:"12",date:"2026-10-22"},
+    {r:"030711142531",b:"06",date:"2026-10-20"},
+    {r:"060913182433",b:"01",date:"2026-10-18"},
+    {r:"020814202732",b:"11",date:"2026-10-15"},
+    {r:"050916212830",b:"08",date:"2026-10-13"},
+    {r:"011017222633",b:"14",date:"2026-10-11"},
+    {r:"040812192331",b:"02",date:"2026-10-08"},
+    {r:"030613172532",b:"15",date:"2026-10-06"},
+    {r:"080915212733",b:"04",date:"2026-10-04"},
+    {r:"010710162229",b:"10",date:"2026-09-29"},
+    {r:"050814202433",b:"03",date:"2026-09-27"},
+    {r:"021116253031",b:"09",date:"2026-09-24"},
+    {r:"040917182632",b:"07",date:"2026-09-22"},
+    {r:"030611152128",b:"13",date:"2026-09-20"},
+    {r:"011013192733",b:"05",date:"2026-09-17"},
+    {r:"060814172330",b:"11",date:"2026-09-15"},
+    {r:"020916212532",b:"08",date:"2026-09-13"},
+    {r:"050713182433",b:"01",date:"2026-09-10"},
+    {r:"041018222931",b:"16",date:"2026-09-08"},
+    {r:"010815192733",b:"06",date:"2026-09-06"},
+    {r:"030912162328",b:"10",date:"2026-09-03"},
+    {r:"020614202532",b:"04",date:"2026-08-30"},
+    {r:"071317222831",b:"09",date:"2026-08-27"},
+    {r:"050916182431",b:"12",date:"2026-08-25"},
+    {r:"010811142633",b:"02",date:"2026-08-22"},
+    {r:"040815212933",b:"14",date:"2026-08-20"},
+    {r:"031017192532",b:"07",date:"2026-08-18"},
+    {r:"060912162234",b:"05",date:"2026-08-15"},
+    {r:"020813202731",b:"11",date:"2026-08-13"},
+    {r:"050714182433",b:"08",date:"2026-08-11"},
+    {r:"011016222933",b:"03",date:"2026-08-08"},
+    {r:"040912172331",b:"15",date:"2026-08-06"},
+    {r:"030815192532",b:"10",date:"2026-08-04"},
+    {r:"020711162128",b:"06",date:"2026-08-01"},
+    {r:"060913202633",b:"01",date:"2026-07-30"},
+    {r:"050817222931",b:"12",date:"2026-07-28"},
+    {r:"010416192533",b:"09",date:"2026-07-25"},
+    {r:"030812182427",b:"14",date:"2026-07-23"},
+    {r:"021014162232",b:"04",date:"2026-07-20"},
+    {r:"050915212834",b:"07",date:"2026-07-18"},
+    {r:"040711172633",b:"11",date:"2026-07-16"},
+    {r:"011317222931",b:"02",date:"2026-07-13"},
+    {r:"060816192531",b:"13",date:"2026-07-11"},
+    {r:"030915182432",b:"08",date:"2026-07-09"},
+    {r:"021012172228",b:"05",date:"2026-07-06"},
+    {r:"050814202633",b:"10",date:"2026-07-04"},
+    {r:"011316212933",b:"06",date:"2026-07-02"},
+    {r:"040912182234",b:"15",date:"2026-06-29"}
+  ]
+};
+
+/* ---------- 彩票规则 ---------- */
+RULE = {
+  dlt:{name:'超级大乐透',frontMax:35,frontPick:5,backMax:12,backPick:2,zone:[7,14,21,28,35],zlabel:['1-7','8-14','15-21','22-28','29-35']},
+  ssq:{name:'双色球',frontMax:33,frontPick:6,backMax:16,backPick:1,zone:[11,22,33],zlabel:['1-11','12-22','23-33']}
+};
+
+/* ---------- 数据仓库 ---------- */
+DB = { dlt:{raw:[], data:[]}, ssq:{raw:[], data:[]} };  // 全局对象属性
+function parse(str){return String(str).split('').filter(c=>/\d/.test(c)).map(Number);}
+function norm(arr){return [...new Set(arr)].filter(n=>!isNaN(n)&&n>0).sort((a,b)=>a-b);}
+function loadBuiltin(){
+  ['dlt','ssq'].forEach(k=>{
+    DB[k].raw = BUILTIN[k].map(o=>({front:norm(parse(o.q)),back:norm(parse(o.h||o.b)),date:o.date}));
+    DB[k].data = analyse(DB[k].raw, k);
+  });
+}
+function frontOf(d){return d.front;}
+function backOf(d){return d.back;}
+
+/* ---------- 统计：相邻/同尾/连号/形态/分区/冷热/遗漏 ---------- */
+function analyse(raw, kind){
+  const rule = RULE[kind], zones = rule.zone, zlabel = rule.zlabel;
+  const rows = raw.map((d,i)=>{
+    const f = d.front, back = d.back, head = f[0], tail = f[f.length-1];
+    const prev = i>0 ? raw[i-1].front : [];
+    // 重号 / 相邻号
+    const rep = f.filter(n=>prev.includes(n));
+    const adj = f.filter(n=>prev.some(p=>Math.abs(p-n)===1));
+    // 同尾组
+    const tailmap = {}; f.forEach(n=>{const t=n%10; (tailmap[t]=tailmap[t]||[]).push(n);});
+    const sameTail = Object.values(tailmap).filter(g=>g.length>=2);
+    // 连号组
+    const serial=[]; for(let i=0;i<f.length-1;i++){if(f[i+1]-f[i]===1){serial.push([f[i],f[i+1]]);i++;}}
+    // 分区
+    const zcount = zones.map((z,idx)=>f.filter(n=>n<=z).length - (idx?f.filter(n=>n<=zones[idx-1]).length:0));
+    return Object.assign({},d,{head,tail,rep,adj,sameTail,serial,zcount,
+      sum:f.reduce((a,b)=>a+b,0), odd:f.filter(n=>n%2===1).length});
+  });
+  // 冷热 & 遗漏（前区 1..max）
+  const hot = {}, miss = {};
+  for(let n=1;n<=rule.frontMax;n++){hot[n]=0;miss[n]=0;}
+  raw.forEach((d,i)=>{d.front.forEach(n=>hot[n]++);});
+  raw.forEach((d,i)=>{for(let n=1;n<=rule.frontMax;n++){if(!d.front.includes(n))miss[n]++;else miss[n]=0;}});
+  // 蓝球冷热
+  const bhot={}; for(let n=1;n<=rule.backMax;n++)bhot[n]=0;
+  raw.forEach(function(d){ d.back.forEach(function(n){ bhot[n]++; }); });
+  return {rows, hot, miss, bhot, zones, zlabel, rule, source:'builtin'};
+}
+
+/* ---------- 联网拉取 ---------- */
+async function fetchJSON(url){ const r=await fetch(url,{headers:{'User-Agent':'Mozilla/5.0'}}); return r.json(); }
+async function fetchText(url){ const r=await fetch(url,{headers:{'User-Agent':'Mozilla/5.0'}}); return r.text(); }
+
+async function fetchDLT(){
+  const out=[];
+  // 官方接口（经代理）
+  const urls=[
+    'https://corsproxy.io/?url='+encodeURIComponent('https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=50&isVerify=1&pageNo=1'),
+    'https://api.allorigins.win/raw?url='+encodeURIComponent('https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=50&isVerify=1&pageNo=1'),
+    'https://thingproxy.freeboard.io/fetch/https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=50&isVerify=1&pageNo=1'
+  ];
+  for(const u of urls){
+    try{
+      const j=await fetchJSON(u);
+      const list=j.value.list;
+      list.forEach(item=>{
+        const f=String(item.lotteryDrawNum||item.frontNumbers||'').split(',').map(Number).filter(n=>n>0&&n<=35);
+        const b=String(item.lotteryDrawNumStr||item.backNumbers||'').split('+').pop().split(',').map(Number).filter(n=>n>0&&n<=12);
+        if(f.length===5&&b.length===2) out.push({front:norm(f),back:norm(b),date:String(item.lotteryDrawNumTime||item.drawTime||'').slice(0,10)});
+      });
+      if(out.length) return out;
+    }catch(e){}
+  }
+  // 备用：500彩票
+  try{
+    const t=await fetchText('https://corsproxy.io/?url='+encodeURIComponent('https://kaijiang.500.com/static/info/kaijiang/xml/dlt/list.xml'));
+    const m=t.match(/<row expect="(\d+)" num="([\d ]+)" add="([\d ]+)" date="([\d-]+)"[\s\S]*?<\/row>/g);
+    if(m) m.forEach(r=>{const p=r.match(/expect="(\d+)" num="([\d ]+)" add="([\d ]+)" date="([\d-]+)"/); if(p){
+      const f=p[2].trim().split(/\s+/).map(Number), b=p[3].trim().split(/\s+/).map(Number);
+      if(f.length===5&&b.length===2) out.push({front:norm(f),back:norm(b),date:p[4]});
+    }});
+    if(out.length) return out;
+  }catch(e){}
+  return null;
+}
+
+async function fetchSSQ(){
+  const out=[];
+  const urls=[
+    'https://corsproxy.io/?url='+encodeURIComponent('https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=50&provinceId=0&pageSize=50&isVerify=1&pageNo=1'),
+    'https://api.allorigins.win/raw?url='+encodeURIComponent('https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=50&provinceId=0&pageSize=50&isVerify=1&pageNo=1')
+  ];
+  for(const u of urls){
+    try{
+      const j=await fetchJSON(u);
+      const list=j.value.list;
+      list.forEach(item=>{
+        let nums=String(item.lotteryDrawNum||item.frontNumbers||'');
+        let blue=item.blueBall||(String(item.lotteryDrawNumStr||'').split('+').pop());
+        const f=nums.split(',').map(Number).filter(n=>n>0&&n<=33);
+        const b=[Number(blue)].filter(n=>n>0&&n<=16);
+        if(f.length===6&&b.length===1) out.push({front:norm(f),back:norm(b),date:String(item.lotteryDrawNumTime||item.drawTime||'').slice(0,10)});
+      });
+      if(out.length) return out;
+    }catch(e){}
+  }
+  // 备用 500彩票
+  try{
+    const t=await fetchText('https://corsproxy.io/?url='+encodeURIComponent('https://kaijiang.500.com/static/info/kaijiang/xml/ssq/list.xml'));
+    const m=t.match(/<row expect="(\d+)" num="([\d ]+)" add="(\d+)" date="([\d-]+)"[\s\S]*?<\/row>/g);
+    if(m) m.forEach(r=>{const p=r.match(/expect="(\d+)" num="([\d ]+)" add="(\d+)" date="([\d-]+)"/); if(p){
+      const f=p[2].trim().split(/\s+/).map(Number), b=[Number(p[3])];
+      if(f.length===6&&b.length===1) out.push({front:norm(f),back:norm(b),date:p[4]});
+    }});
+    if(out.length) return out;
+  }catch(e){}
+  return null;
+}
+
+/* 拉取并写入数据仓库 */
+async function pullOnline(kind){
+  const fn = kind==='dlt'? fetchDLT : fetchSSQ;
+  const raw = await fn();
+  if(!raw || !raw.length) return false;
+  raw.sort((a,b)=>String(b.date).localeCompare(a.date));   // 最新在前
+  DB[kind].raw = raw;
+  DB[kind].data = analyse(raw, kind);
+  return true;
+}
+
+/* ---------- 选号算法 ---------- */
+function range(a,b){const r=[]; for(let i=a;i<=b;i++)r.push(i); return r;}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pick(arr,n){return shuffle([...arr]).slice(0,n);}
+function isSerial(a){for(let i=0;i<a.length-1;i++)if(a[i+1]-a[i]===1)return true;return false;}
+function hasAdj(a,prev){return prev.some(p=>a.some(n=>Math.abs(n-p)===1));}
+function tailOf(n){return n%10;}
+
+function genOnce(kind, C, ctx){
+  const rule=RULE[kind], max=rule.frontMax, data=DB[kind].data, prev=data.rows[0]?data.rows[0].front:[];
+  const seed = C.seed!==undefined ? C.seed : Math.random()*1e9|0;
+  Math.seedrandom = Math.seedrandom || (s=>{let x=s|0;return()=>{x=(x*1103515245+12345)&0x7fffffff;return x/0x7fffffff;};});
+  const rand = Math.seedrandom(seed);
+  const rndPick=(arr,n)=>shuffle([...arr],rand).slice(0,n);
+  function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+  let fixed=norm((C.fixed||[]).map(Number).filter(n=>n>=1&&n<=max)), tried=0;
+  while(tried++<5000){
+    let pool=range(1,max), front=[...fixed];
+    // 分区裁剪
+    if(C.zones && C.zones.length){
+      const zok=new Set();
+      C.zones.forEach(z=>{const parts=z.split('-').map(Number);for(let n=parts[0];n<=parts[1]&&n<=max;n++)zok.add(n);});
+      pool=pool.filter(n=>zok.has(n));
+    }
+    // 强制包含：重号 / 相邻号 / 同尾指定号码
+    const force=[];
+    if(C.repN!==undefined && C.repN>0){
+      const cand=prev.filter(n=>!front.includes(n));
+      force.push(...rndPick(cand, Math.min(C.repN, cand.length)));
+    }
+    if(C.adjN!==undefined && C.adjN>0){
+      const cand=[]; prev.forEach(p=>[p-1,p+1].forEach(v=>{if(v>=1&&v<=max&&!prev.includes(v)&&!cand.includes(v))cand.push(v);}));
+      force.push(...rndPick(cand, Math.min(C.adjN, cand.length)));
+    }
+    if(C.tailNum && C.tailNum.length){
+      const cand=C.tailNum.filter(n=>!front.includes(n)&&n>=1&&n<=max);
+      force.push(...cand);
+    }
+    const needForce=norm(force.filter(n=>!front.includes(n)));
+    if(front.length+needForce.length>9) continue;
+    front=[...front,...needForce];
+    // 龙头范围
+    const headMin = C.headMin||1, headMax = C.headMax||(kind==='dlt'?12:11);
+    // 凤尾范围
+    const tailMin = C.tailMin||(kind==='dlt'?24:23), tailMax = C.tailMax||max;
+    pool=pool.filter(n=>n>=headMin&&n<=headMax&&!front.includes(n));
+    let candidates=shuffle([...pool],rand);
+    // 凑够9个
+    while(front.length<9 && candidates.length){
+      const n=candidates.shift();
+      if(n>tailMax) continue;
+      if(front.length===8 && n<tailMin) continue;   // 最后一个必须 >= tailMin
+      front.push(n);
+    }
+    if(front.length<9) continue;
+    front=norm(front);
+    if(front[0]<headMin||front[0]>headMax||front[front.length-1]<tailMin||front[front.length-1]>tailMax) continue;
+    // —— 校验 ——
+    if(C.repN!==undefined && C.repN!==null){ const c=front.filter(n=>prev.includes(n)).length; if(c!==C.repN) continue; }
+    if(C.adjN!==undefined && C.adjN!==null){ const c=front.filter(n=>prev.some(p=>Math.abs(p-n)===1)).length; if(c!==C.adjN) continue; }
+    if(C.serialN!==undefined && C.serialN!==null){ const has=isSerial(front); if(C.serialN===0&&has)continue; if(C.serialN>=1&&!has)continue; }
+    if(C.sameTail!==undefined && C.sameTail!==null){
+      const groups=[]; const tm={}; front.forEach(n=>{(tm[tailOf(n)]=tm[tailOf(n)]||[]).push(n);});
+      Object.values(tm).forEach(g=>{if(g.length>=2)groups.push(g);});
+      if(C.sameTail===0 && groups.length>0) continue;
+      if(C.sameTail>=1 && groups.length!==C.sameTail) continue;
+    }
+    if(C.tailNum && C.tailNum.length){ if(!C.tailNum.every(n=>front.includes(Number(n)))) continue; }
+    // 形态（基于上一期龙头凤尾）
+    if(prev.length>=2){
+      const ph=prev[0], pt=prev[prev.length-1], h=front[0], t=front[front.length-1];
+      const L=C.shape==='L', R=C.shape==='R', N=C.shape==='N', W=C.shape==='W';
+      if(L && !(h<ph && t<=pt)) continue;
+      if(R && !(t>pt && h<=ph)) continue;
+      if(N && !(h<=ph && t<=pt)) continue;
+      if(W && !(h>ph && t>pt)) continue;
+    }
+    // 双色球专属：和值 / 奇偶 / 大小
+    if(kind==='ssq'){
+      const sum=front.reduce((a,b)=>a+b,0);
+      if(C.sumMin!==undefined && sum<C.sumMin) continue;
+      if(C.sumMax!==undefined && sum>C.sumMax) continue;
+      const odd=front.filter(n=>n%2===1).length;
+      if(C.oddMin!==undefined && odd<C.oddMin) continue;
+      if(C.oddMax!==undefined && odd>C.oddMax) continue;
+      const big=front.filter(n=>n>16).length;
+      if(C.bigMin!==undefined && big<C.bigMin) continue;
+      if(C.bigMax!==undefined && big>C.bigMax) continue;
+    }
+    // 后区
+    let back=[];
+    if(kind==='dlt'){
+      const bpool=range(1,12);
+      back=C.back&&C.back.length? norm(C.back.map(Number).filter(n=>n>=1&&n<=12)) : rndPick(bpool,2);
+      if(back.length<2) continue;
+      back=back.slice(0,2);
+    }else{
+      back=C.back&&C.back.length? [Number(C.back[0])] : [1+Math.floor(rand()*16)];
+      if(back[0]<1||back[0]>16) continue;
+    }
+    return {front, back};
+  }
+  return null;
+}
+
+/* 导出多组 */
+function genMany(kind, C, count){
+  const list=[], used=new Set(), seeds=[];
+  let guard=0;
+  while(list.length<count && guard++<count*400){
+    const seed=Math.random()*1e9|0;
+    const r=genOnce(kind, Object.assign({},C,{seed}), ctx);
+    if(!r) continue;
+    const key=r.front.join(',')+'-'+r.back.join(',');
+    if(used.has(key)) continue;
+    used.add(key); list.push(r);
+  }
+  return list;
+}
+const ctx={};
+
+/* 组合展开 */
+function comb(a,k){const out=[];const c=[];function dfs(s){if(c.length===k){out.push([...c]);return;}for(let i=s;i<a.length;i++){c.push(a[i]);dfs(i+1);c.pop();}}dfs(0);return out;}
+function expand(kind, front, back){
+  if(kind==='dlt'){
+    const f=comb(front,5), res=[];
+    for(const x of f)for(const b1 of back)for(const b2 of back){if(b1===b2)continue;res.push({f:x,b:[b1,b2].sort((a,b)=>a-b)});}
+    return res;
+  }else{
+    return comb(front,6).map(f=>({f,b:back}));
+  }
+}
+
+/* 统计摘要（面板用） */
+function summary(kind, N){
+  const d=DB[kind].data, rows=d.rows.slice(0,N);
+  if(!rows.length) return null;
+  const avg=(key)=>(rows.reduce((s,r)=>s+r[key].length,0)/rows.length).toFixed(2);
+  const zoneAvg=d.zlabel.map((_,i)=>(rows.reduce((s,r)=>s+r.zcount[i],0)/rows.length).toFixed(2));
+  const top=(obj,k)=>Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,k).map(e=>e[0]);
+  const headRange=[Math.min(...rows.map(r=>r.head)), Math.max(...rows.map(r=>r.head))];
+  const tailRange=[Math.min(...rows.map(r=>r.tail)), Math.max(...rows.map(r=>r.tail))];
+  return {avgRep:avg('rep'),avgAdj:avg('adj'),zoneAvg,hotFront:top(d.hot,5),hotBack:top(kind==='dlt'?d.bhot:d.bhot,3),
+    missFront:top(d.miss,5),headRange,tailRange,
+    latest: rows[0], total: d.rows.length, source: d.source, date: rows[0].date};
+}
+</script>
+</body></html>
